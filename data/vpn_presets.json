@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "navigationRoute": "/vpn",
+  "killSwitchPort": 9,
+  "jvmBridgePorts": [
+    47350,
+    47360
+  ],
+  "dohPresets": [
+    {
+      "id": "cloudflare",
+      "name": "Cloudflare",
+      "url": "https://cloudflare-dns.com/dns-query"
+    },
+    {
+      "id": "google",
+      "name": "Google",
+      "url": "https://dns.google/dns-query"
+    },
+    {
+      "id": "quad9",
+      "name": "Quad9",
+      "url": "https://dns.quad9.net/dns-query"
+    },
+    {
+      "id": "adguard",
+      "name": "AdGuard",
+      "url": "https://dns.adguard-dns.com/dns-query"
+    }
+  ],
+  "plainDnsPresets": [
+    {
+      "ip": "1.1.1.1",
+      "name": "Cloudflare"
+    },
+    {
+      "ip": "8.8.8.8",
+      "name": "Google"
+    },
+    {
+      "ip": "9.9.9.9",
+      "name": "Quad9"
+    },
+    {
+      "ip": "94.140.14.14",
+      "name": "AdGuard"
+    },
+    {
+      "ip": "208.67.222.222",
+      "name": "OpenDNS"
+    }
+  ],
+  "note": "No credentials, private keys, or tokens are distributed in public presets."
+}

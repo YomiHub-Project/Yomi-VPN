@@ -1,0 +1,14 @@
+{
+  "id": "yomi-vpn",
+  "name": "Yomi VPN & DNS",
+  "version": "0.6.8",
+  "minAppVersion": "0.6.8",
+  "dataFiles": [
+    {
+      "path": "data/vpn_presets.json",
+      "size": 1014,
+      "sha256": "ad554a79a593ccf10f2c7a443160eb05d47da36fcbb02ee408ba161179f6917c"
+    }
+  ],
+  "changelog": "Initial Method A split for Yomi VPN & DNS subsystem and non-secret presets."
+}
