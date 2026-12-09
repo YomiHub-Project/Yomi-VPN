@@ -55,12 +55,26 @@ class NetCheck {
     }
 
     await step('ip', () async {
-      final j = jsonDecode(await _get(hc, 'https://ipinfo.io/json')) as Map;
-      return NetCheckResult(
-        'ip',
-        '${j['ip']} • ${j['city'] ?? ''}, ${j['country'] ?? ''} • ${j['org'] ?? ''}',
-        true,
-      );
+      // ipinfo.io answers Tor exits with HTTP 403: fall back to ip-api.com,
+      // then to a plain-IP service.
+      try {
+        final j = jsonDecode(await _get(hc, 'https://ipinfo.io/json')) as Map;
+        return NetCheckResult(
+          'ip',
+          '${j['ip']} • ${j['city'] ?? ''}, ${j['country'] ?? ''} • ${j['org'] ?? ''}',
+          true,
+        );
+      } catch (_) {}
+      try {
+        final j = jsonDecode(await _get(hc, 'http://ip-api.com/json/?fields=query,city,countryCode,as')) as Map;
+        return NetCheckResult(
+          'ip',
+          '${j['query']} • ${j['city'] ?? ''}, ${j['countryCode'] ?? ''} • ${j['as'] ?? ''}',
+          true,
+        );
+      } catch (_) {}
+      final ip = (await _get(hc, 'https://api.ipify.org')).trim();
+      return NetCheckResult('ip', ip, true);
     });
     await step('cloudflare', () async {
       final t = await _get(hc, 'https://www.cloudflare.com/cdn-cgi/trace');
