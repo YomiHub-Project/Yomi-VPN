@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Privacy Policy — Yomi-VPN</title>
+  <meta name="description" content="Yomi-VPN Privacy Policy: zero personal data collection, local WireGuard key storage, and user-controlled network connections.">
+  <link rel="alternate" hreflang="vi" href="../privacy.html">
+  <link rel="alternate" hreflang="en" href="privacy.html">
+  <link rel="alternate" hreflang="x-default" href="../privacy.html">
+  <style>
+    :root {
+      --bg: #0b1020;
+      --surface: #121a30;
+      --surface-2: #192442;
+      --text: #eef3ff;
+      --muted: #a9b8db;
+      --accent: #4d8dff;
+      --border: rgba(255, 255, 255, 0.12);
+      --radius: 16px;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg: #f5f7fc;
+        --surface: #ffffff;
+        --surface-2: #edf2ff;
+        --text: #101828;
+        --muted: #475467;
+        --accent: #2f6fe4;
+        --border: rgba(16, 24, 40, 0.1);
+      }
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, Cantarell, Arial, sans-serif;
+      line-height: 1.65;
+      overflow-x: hidden;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .container {
+      width: 100%;
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(12px);
+      background: color-mix(in srgb, var(--bg) 86%, transparent);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 12px 0;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .brand:hover { text-decoration: none; }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.92rem;
+    }
+    .nav-links a { padding: 6px 10px; border-radius: 10px; color: var(--text); }
+    .nav-links a.active, .lang-switch a.active {
+      background: var(--surface-2);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .lang-switch {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .lang-switch a { padding: 5px 10px; border-radius: 0; font-size: 0.85rem; }
+    main { padding: 32px 0 24px; }
+    h1 { margin: 0 0 8px; font-size: clamp(1.6rem, 4.5vw, 2.2rem); }
+    .subtitle { color: var(--muted); margin: 0 0 22px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 16px;
+      overflow-wrap: anywhere;
+    }
+    .card h2 { margin: 0 0 10px; font-size: 1.15rem; }
+    .card p, .card li { color: var(--muted); margin: 0 0 8px; }
+    .card ul { margin: 6px 0 0; padding-left: 20px; }
+    footer {
+      border-top: 1px solid var(--border);
+      margin-top: 24px;
+      padding: 22px 0 32px;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+    .footer-row {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a class="brand" href="index.html">
+        <svg width="28" height="28" viewBox="0 0 64 64" aria-hidden="true">
+          <defs>
+            <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#2f6fe4"/>
+              <stop offset="100%" stop-color="#2dd4bf"/>
+            </linearGradient>
+          </defs>
+          <rect x="4" y="4" width="56" height="56" rx="16" fill="url(#g)"/>
+          <path d="M32 14L48 21v12c0 10.5-6.9 18.6-16 21-9.1-2.4-16-10.5-16-21V21l16-7z" fill="#ffffff" fill-opacity="0.94"/>
+          <path d="M24 27l8 9 8-9" fill="none" stroke="#2f6fe4" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M32 36v10" fill="none" stroke="#2f6fe4" stroke-width="4" stroke-linecap="round"/>
+        </svg>
+        <span>Yomi-VPN</span>
+      </a>
+      <nav class="nav-links" aria-label="Navigation">
+        <a href="index.html">Home</a>
+        <a class="active" href="privacy.html">Privacy</a>
+        <a href="https://github.com/YomiHub-Project/Yomi-VPN" rel="noopener">GitHub</a>
+        <span class="lang-switch" aria-label="Language">
+          <a href="../privacy.html" lang="vi">VI</a>
+          <a class="active" href="privacy.html" lang="en">EN</a>
+        </span>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <h1>Privacy Policy</h1>
+    <p class="subtitle">Updated: 2026 • Applies to the Yomi-VPN application (Android &amp; Windows)</p>
+
+    <section class="card">
+      <h2>1. No Personal Data Collection</h2>
+      <p>
+        Yomi-VPN <strong>does not collect, upload, store on remote servers, or sell any personal data</strong>. The app contains no ads, no analytics or telemetry SDKs, no user tracking, and no developer-operated backend servers.
+      </p>
+    </section>
+
+    <section class="card">
+      <h2>2. Network Connections Made by the App</h2>
+      <p>Network requests are sent exclusively according to your configuration and actions to:</p>
+      <ul>
+        <li><strong>User-selected VPN, proxy, or DNS/DoH servers</strong> (your OpenVPN, WireGuard, SoftEther, Xray, custom proxy, DoH provider, or self-hosted FlareSolverr server).</li>
+        <li><strong>GitHub API &amp; GitHub Releases</strong> (<code>api.github.com</code> and <code>github.com</code>) to check for app updates and download release installers when auto-update is enabled or when you trigger an update check.</li>
+        <li><strong>Public VPN Gate server directory</strong> (<code>vpngate.net</code>, academic project by the University of Tsukuba) when you load or refresh the VPN Gate list in SoftEther VPN.</li>
+        <li><strong>Cloudflare WARP</strong> (<code>api.cloudflareclient.com</code> and Cloudflare WARP endpoints) when you enable WARP to register a free device credential and tunnel traffic.</li>
+        <li><strong>Connection Check (NetCheck)</strong>: only when manually triggered by you, the app queries <code>ipinfo.io</code>, <code>cloudflare.com</code>, <code>check.torproject.org</code>, and <code>edns.ip-api.com</code> to report your visible IP, Tor/WARP status, and DNS resolver.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>3. Local Storage of Keys &amp; Profiles</h2>
+      <ul>
+        <li><strong>WireGuard &amp; Cloudflare WARP keys</strong> (locally generated X25519 private keys, device IDs, and WARP tokens) are stored <strong>locally on your device</strong> only and are never transmitted to YomiHub-Project or third parties.</li>
+        <li><strong>Imported VPN configurations</strong> (<code>.ovpn</code>, <code>.conf</code>, Xray links, and Urban VPN certificates/credentials) remain on your device (Urban VPN certificates and credentials are stored using <code>FlutterSecureStorage</code>).</li>
+        <li><strong>Application logs &amp; WebView data</strong> stay locally on your device for troubleshooting.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>4. System Permissions (Android &amp; Windows)</h2>
+      <ul>
+        <li><strong>Android VPN permission (<code>VpnService</code>)</strong>: requested only when you activate a VPN tunnel (WARP, OpenVPN, WireGuard, SoftEther, or Tor VPN mode).</li>
+        <li><strong>Installed app list (<code>QUERY_ALL_PACKAGES</code> on Android)</strong>: read locally on-device solely to let you select which apps use or bypass the VPN.</li>
+        <li><strong>Windows System Proxy</strong>: when <em>Whole computer</em> mode is enabled, Yomi-VPN backs up your existing WinINet proxy settings before pointing them to <code>127.0.0.1:10809</code> and restores them on disconnect or exit.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>5. Open Source &amp; Contact</h2>
+      <p>
+        Yomi-VPN is released under the <strong>GPL-3.0</strong> license. You can inspect the full source code or open issues at <a href="https://github.com/YomiHub-Project/Yomi-VPN" rel="noopener">github.com/YomiHub-Project/Yomi-VPN</a>.
+      </p>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-row">
+      <span>© 2026 YomiHub-Project • Licensed under GPL-3.0</span>
+      <span>
+        <a href="index.html">Home</a> •
+        <a href="../privacy.html">Tiếng Việt</a> •
+        <a href="https://github.com/YomiHub-Project/Yomi-VPN/releases/latest" rel="noopener">Releases</a>
+      </span>
+    </div>
+  </footer>
+</body>
+</html>

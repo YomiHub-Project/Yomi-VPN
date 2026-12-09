@@ -28,6 +28,5 @@ Output/*.msix
 logs/
 *.log
 
-# raw test evidence (unredacted) - staged here, redacted copies are added on purpose
-tests/test app/**/*.png
-tests/test app/**/*.mp4
+# Raw test captures stay outside the repo (<workspace>/evidence_raw); only the copies made by
+# scripts/dev/redact_evidence.ps1 (home IP covered) go into tests/test app.
