@@ -20,5 +20,7 @@
   "Đã có phiên bản mới {p0}": "有新版本 {p0}",
   "Đã tải xong, đang mở trình cài đặt…": "下載完成，正在開啟安裝程式…",
   "Đường đi của ứng dụng": "應用程式路由",
-  "Địa chỉ IP hiện tại": "目前 IP 位址"
+  "Địa chỉ IP hiện tại": "目前 IP 位址",
+  "Khi nhà mạng chặn một trang (lỗi TLS/DNS), tiện ích tự thử lại qua Tor – kể cả tiện ích ngoài Phạm vi VPN": "當電信業者封鎖網站（TLS/DNS 錯誤）時，擴充功能會自動透過 Tor 重試——包括 VPN 範圍以外的擴充功能",
+  "Tự chuyển qua Tor khi trang bị chặn": "網站遭封鎖時自動切換至 Tor"
 }
