@@ -13,7 +13,10 @@ $out = "$ws\Output"
 $ver = ((Select-String -Path "$app\pubspec.yaml" -Pattern '^version:\s*(\S+)').Matches[0].Groups[1].Value)
 $name = $ver.Split('+')[0]
 $verQuad = "$name.0"
-$sdkBin = Get-ChildItem "C:\Program Files (x86)\Windows Kits\10\bin\10.*\x64" -Directory | Sort-Object Name | Select-Object -Last 1
+# newest SDK that actually ships makeappx (every folder is named x64: sort by the version folder)
+$sdkBin = Get-ChildItem "C:\Program Files (x86)\Windows Kits\10\bin\10.*\x64" -Directory |
+    Where-Object { Test-Path "$($_.FullName)\makeappx.exe" } |
+    Sort-Object { [version]$_.Parent.Name } | Select-Object -Last 1
 $makeappx = "$($sdkBin.FullName)\makeappx.exe"; $signtool = "$($sdkBin.FullName)\signtool.exe"
 $subject = 'CN=Yomi-VPN, O=YomiHub Project, C=VN'
 
