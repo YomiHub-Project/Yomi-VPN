@@ -12,21 +12,20 @@ $tag = "v$ver"
 
 # Feed `git credential fill` through a process stdin: piping a string from PowerShell 5
 # breaks the protocol lines ("refusing to work with credential missing protocol field").
-$psi = New-Object Diagnostics.ProcessStartInfo 'git', 'credential fill'
-$psi.RedirectStandardInput = $true; $psi.RedirectStandardOutput = $true; $psi.UseShellExecute = $false
-$gp = [Diagnostics.Process]::Start($psi)
-# raw bytes on the base stream: the StreamWriter would put a UTF-8 BOM before "protocol="
-$req = [Text.Encoding]::ASCII.GetBytes("protocol=https`nhost=github.com`n`n")
-$gp.StandardInput.BaseStream.Write($req, 0, $req.Length); $gp.StandardInput.BaseStream.Close()
-$cred = $gp.StandardOutput.ReadToEnd() -split "`n"; $gp.WaitForExit()
-$token = (($cred | Where-Object { $_ -like 'password=*' }) -replace '^password=', '').Trim()
+# A request file (LF, no BOM) redirected by cmd is the form git accepts reliably.
+$reqFile = [IO.Path]::GetTempFileName()
+[IO.File]::WriteAllText($reqFile, "protocol=https`nhost=github.com`n`n", (New-Object Text.ASCIIEncoding))
+$cred = cmd /c "git credential fill < `"$reqFile`""
+Remove-Item $reqFile -Force
+$token = [string](($cred | Where-Object { $_ -like 'password=*' } | Select-Object -First 1) -replace '^password=', '')
+$token = $token.Trim()
 if (-not $token) { throw 'no GitHub credential in Git Credential Manager' }
 $h = @{ Authorization = "Bearer $token"; Accept = 'application/vnd.github+json'; 'X-GitHub-Api-Version' = '2022-11-28'; 'User-Agent' = 'yomi-vpn-release' }
 
 $rel = $null
 try { $rel = Invoke-RestMethod -Headers $h "https://api.github.com/repos/$repo/releases/tags/$tag" } catch { }
 if (-not $rel) {
-    $body = @{ tag_name = $tag; target_commitish = $Target; name = "Yomi-VPN $ver"; body = (Get-Content $NotesFile -Raw -Encoding utf8); draft = [bool]$Draft; prerelease = $false; make_latest = 'true' } | ConvertTo-Json
+    $body = @{ tag_name = $tag; target_commitish = $Target; name = "Yomi-VPN $ver"; body = [IO.File]::ReadAllText($NotesFile); draft = [bool]$Draft; prerelease = $false; make_latest = 'true' } | ConvertTo-Json
     $rel = Invoke-RestMethod -Method Post -Headers $h -ContentType 'application/json; charset=utf-8' -Body ([Text.Encoding]::UTF8.GetBytes($body)) "https://api.github.com/repos/$repo/releases"
     "created release $($rel.html_url)"
 } else { "reusing release $($rel.html_url)" }
