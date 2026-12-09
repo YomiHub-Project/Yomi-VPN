@@ -15,9 +15,9 @@ $tag = "v$ver"
 $psi = New-Object Diagnostics.ProcessStartInfo 'git', 'credential fill'
 $psi.RedirectStandardInput = $true; $psi.RedirectStandardOutput = $true; $psi.UseShellExecute = $false
 $gp = [Diagnostics.Process]::Start($psi)
-$gp.StandardInput.NewLine = "`n"
-$gp.StandardInput.WriteLine('protocol=https'); $gp.StandardInput.WriteLine('host=github.com'); $gp.StandardInput.WriteLine('')
-$gp.StandardInput.Close()
+# raw bytes on the base stream: the StreamWriter would put a UTF-8 BOM before "protocol="
+$req = [Text.Encoding]::ASCII.GetBytes("protocol=https`nhost=github.com`n`n")
+$gp.StandardInput.BaseStream.Write($req, 0, $req.Length); $gp.StandardInput.BaseStream.Close()
 $cred = $gp.StandardOutput.ReadToEnd() -split "`n"; $gp.WaitForExit()
 $token = (($cred | Where-Object { $_ -like 'password=*' }) -replace '^password=', '').Trim()
 if (-not $token) { throw 'no GitHub credential in Git Credential Manager' }
