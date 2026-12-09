@@ -27,3 +27,7 @@ Output/*.appxbundle
 Output/*.msix
 logs/
 *.log
+
+# raw test evidence (unredacted) - staged here, redacted copies are added on purpose
+tests/test app/**/*.png
+tests/test app/**/*.mp4
