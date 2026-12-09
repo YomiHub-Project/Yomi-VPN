@@ -10,8 +10,16 @@ $out = (Resolve-Path "$root\..\Output").Path
 $ver = ((Select-String -Path "$root\app\pubspec.yaml" -Pattern '^version:\s*(\S+)').Matches[0].Groups[1].Value).Split('+')[0]
 $tag = "v$ver"
 
-$cred = "protocol=https`nhost=github.com`n`n" | git credential fill
-$token = ($cred | Where-Object { $_ -like 'password=*' }) -replace '^password=', ''
+# Feed `git credential fill` through a process stdin: piping a string from PowerShell 5
+# breaks the protocol lines ("refusing to work with credential missing protocol field").
+$psi = New-Object Diagnostics.ProcessStartInfo 'git', 'credential fill'
+$psi.RedirectStandardInput = $true; $psi.RedirectStandardOutput = $true; $psi.UseShellExecute = $false
+$gp = [Diagnostics.Process]::Start($psi)
+$gp.StandardInput.NewLine = "`n"
+$gp.StandardInput.WriteLine('protocol=https'); $gp.StandardInput.WriteLine('host=github.com'); $gp.StandardInput.WriteLine('')
+$gp.StandardInput.Close()
+$cred = $gp.StandardOutput.ReadToEnd() -split "`n"; $gp.WaitForExit()
+$token = (($cred | Where-Object { $_ -like 'password=*' }) -replace '^password=', '').Trim()
 if (-not $token) { throw 'no GitHub credential in Git Credential Manager' }
 $h = @{ Authorization = "Bearer $token"; Accept = 'application/vnd.github+json'; 'X-GitHub-Api-Version' = '2022-11-28'; 'User-Agent' = 'yomi-vpn-release' }
 
