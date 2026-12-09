@@ -272,6 +272,8 @@ Chủ dự án yêu cầu tạo và duy trì tài liệu này từ ngày 25/10/2
 | Cài APK `android6-x86_64`, mở | ĐẠT — TotalTime 1638 ms |
 | HTTPS trên Android 6 (bộ CA đi kèm) | ĐẠT — kiểm tra kết nối lấy được IP, WARP, Tor, DNS |
 | WARP toàn thiết bị | ĐẠT — trình duyệt hệ thống (Chrome 44) mở `cdn-cgi/trace`: warp=on |
+| **Lần 2 (bản dựng lại 14:2x, `avd_android6/r2/`)**: cài đè, WARP tự bật lại | ĐẠT — tab Kiểm tra hiện "VPN đang bật • warp" ngay (lỗi 9 đã sửa); IP Cloudflare, warp=on, DNS Cloudflare HK; trình duyệt hệ thống `cdn-cgi/trace` warp=on |
+| Lần 2: chuyển WARP → Tor | ĐẠT — hộp thoại "Chỉ bật được 1 dịch vụ VPN"; "Tor • Connected • HTTP 8118 • SOCKS 9050 • Whole device" sau ~5 s; trình duyệt hệ thống `ip-api.com` (HTTP) → IP thoát Tor ở Luxembourg (proxy=true). Trang HTTPS dùng Let's Encrypt (check.torproject.org) bị trình duyệt Android 6 báo lỗi chứng chỉ vì kho CA của hệ thống cũ — app chỉ cài CA cho chính nó, không phải lỗi app |
 
 **Windows 11 x64 (26H2, build 26300) — `windows/`**
 | Ca | Kết quả |
@@ -279,7 +281,20 @@ Chủ dự án yêu cầu tạo và duy trì tài liệu này từ ngày 25/10/2
 | `Setup.exe /quiet` | ĐẠT — exit 0, `HKCU\…\Uninstall\Yomi-VPN` (DisplayVersion 0.0.1, Publisher YomiHub Project), lối tắt Start menu |
 | Mở ứng dụng | Bản đầu: **cửa sổ trắng** (lỗi 5 bên dưới) → sau khi sửa: ĐẠT, hiện đủ 4 tab, chữ tiếng Anh theo ngôn ngữ hệ thống |
 | `tor.exe` đi kèm (`yomihub_bin\tor`) | ĐẠT — tự khởi động, `curl --socks5-hostname` tới check.torproject.org/api/ip: `IsTor:true` |
-| Bật VPN từ giao diện, kiểm tra ngoài app | Xem mục D (cần chủ dự án duyệt quyền điều khiển cửa sổ) |
+| Bật WARP từ giao diện (bản đầu, 14:05) | **TRƯỢT** — "Connected" nhưng tab Kiểm tra: 4 dòng `HandshakeException` qua `127.0.0.1:10809` → lỗi 8, đã sửa (`windows/w02b`, `wv01`) |
+| Bản sửa (portable, chạy **ngoài** gói Claude bằng Explorer, 14:55–14:58): WARP | ĐẠT — Connected ~20–25 s; tab Kiểm tra cập nhật ngay; IP Cloudflare AS13335, warp=on, DNS Cloudflare; Cốc Cốc `cdn-cgi/trace` warp=on; ipleak.net: IP + 2 DNS Cloudflare (`w04`–`w06`) |
+| Bản sửa: Tor (proxy hệ thống) | ĐẠT — "Connected • HTTP 10809 • SOCKS 9150" ~40 s; Cốc Cốc check.torproject.org "Congratulations. This browser is configured to use Tor" (`w07`, `w08`) |
+| Tắt VPN | ĐẠT — proxy hệ thống được khôi phục, `cdn-cgi/trace` về IP nhà, warp=off (`w09`) |
+| **Đã biết:** WebRTC | ipleak.net phần WebRTC vẫn thấy IP thật (IPv4 + IPv6) ở chế độ "toàn máy tính" = proxy hệ thống: WebRTC/UDP không đi qua HTTP proxy. Không phải lỗi mới — giới hạn của chế độ proxy; muốn che WebRTC cần tắt WebRTC trong trình duyệt/tiện ích chặn WebRTC, hoặc dùng WireGuard/OpenVPN (TUN) thay vì proxy |
+| **Đã biết (giao diện):** banner WebView2 | Sau khi bật một dịch vụ, banner "WebView2 … only changes route after restarting" chèn lên đầu danh sách làm các mục bị đẩy xuống — bấm tiếp dễ trúng mục khác. Để bản sau |
+| Kiểm thử trong gói Claude | Khi chạy từ phiên Claude (gói MSIX), tệp **và registry HKCU** bị ảo hoá: proxy hệ thống ghi vào bản ảo nên trình duyệt thật không thấy (lỗi giả, không phải lỗi app); Setup cài vào `…PackagesClaude_…LocalCache`. Kiểm thử Windows phải chạy app từ Explorer hoặc trong Windows Sandbox |
+
+**Windows Sandbox (Windows 11 24H2 sạch) — `windows_sandbox/`**
+| Ca | Kết quả |
+|---|---|
+| `Setup.exe /quiet` khi Smart App Control bật (mặc định của Sandbox) | **BỊ CHẶN** — "An Application Control policy has blocked this file" (exe chưa ký số) → lỗi 11, giới hạn đã biết |
+| Tắt SAC trong Sandbox (`VerifiedAndReputablePolicyState=0`, `CiTool --refresh`) rồi `Setup.exe /quiet` | ĐẠT — exit 0, đủ tệp + `Uninstall Yomi-VPN.exe`, khoá Uninstall, Start menu; app chạy, `win_render_state`: `result=ok present=flip` (không cửa sổ trắng trên máy sạch) |
+| Bật VPN trong Sandbox | Không làm được: nội dung cửa sổ Sandbox bị chặn chụp (Windows Graphics Capture ra màu đen) nên không điều khiển giao diện được — VPN đã kiểm ở dòng "Bản sửa" phía trên |
 
 #### D. Lỗi tìm thấy khi kiểm thử và cách sửa
 1. **Tor: dòng "Địa chỉ IP hiện tại" báo `HttpException: HTTP 403`** — ipinfo.io chặn nút thoát Tor. Sửa `app/lib/app/net_check.dart`: thử ipinfo.io → `ip-api.com` → `api.ipify.org`.

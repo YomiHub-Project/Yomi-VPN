@@ -28,7 +28,12 @@ if (-not $rel) {
     $body = @{ tag_name = $tag; target_commitish = $Target; name = "Yomi-VPN $ver"; body = [IO.File]::ReadAllText($NotesFile); draft = [bool]$Draft; prerelease = $false; make_latest = 'true' } | ConvertTo-Json
     $rel = Invoke-RestMethod -Method Post -Headers $h -ContentType 'application/json; charset=utf-8' -Body ([Text.Encoding]::UTF8.GetBytes($body)) "https://api.github.com/repos/$repo/releases"
     "created release $($rel.html_url)"
-} else { "reusing release $($rel.html_url)" }
+} else {
+    # keep the notes of an existing release in step with -NotesFile
+    $patch = @{ body = [IO.File]::ReadAllText($NotesFile) } | ConvertTo-Json
+    $rel = Invoke-RestMethod -Method Patch -Headers $h -ContentType 'application/json; charset=utf-8' -Body ([Text.Encoding]::UTF8.GetBytes($patch)) "https://api.github.com/repos/$repo/releases/$($rel.id)"
+    "reusing release $($rel.html_url) (notes updated)"
+}
 
 $names = (Get-Content "$out\SHA256SUMS.txt" | ForEach-Object { ($_ -split '\s+', 2)[1] }) + 'SHA256SUMS.txt', 'Install-Yomi-VPN.bat', 'Install-Yomi-VPN.ps1'
 $have = @{}; foreach ($a in $rel.assets) { $have[$a.name] = $a }
@@ -37,7 +42,10 @@ foreach ($n in ($names | Select-Object -Unique)) {
     if (-not (Test-Path $f)) { Write-Warning "missing $n"; continue }
     $len = (Get-Item $f).Length
     if ($have.ContainsKey($n)) {
-        if ($have[$n].size -eq $len) { "skip (same size) $n"; continue }
+        # GitHub gives each asset a "sha256:<hex>" digest: skip only a byte-identical file
+        # (a rebuild can keep the size, so size alone is not enough).
+        $sha = (Get-FileHash $f -Algorithm SHA256).Hash.ToLower()
+        if ($have[$n].digest -eq "sha256:$sha" -or (-not $have[$n].digest -and $have[$n].size -eq $len)) { "skip (same file) $n"; continue }
         Invoke-RestMethod -Method Delete -Headers $h $have[$n].url | Out-Null
     }
     $up = "https://uploads.github.com/repos/$repo/releases/$($rel.id)/assets?name=$([uri]::EscapeDataString($n))"
