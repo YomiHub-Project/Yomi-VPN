@@ -1,0 +1,29 @@
+﻿# build / tooling
+.dart_tool/
+build/
+**/build/
+.flutter-plugins
+.flutter-plugins-dependencies
+pubspec.lock.bak
+*.iml
+.idea/
+app/android/.gradle/
+app/android/local.properties
+app/android/key.properties
+app/android/app/.cxx/
+app/windows/flutter/ephemeral/
+# secrets - never commit
+*.jks
+*.keystore
+keystore-password.txt
+secrets/
+*.pfx
+*.p12
+# release binaries go to GitHub Releases, not git
+Output/*.apk
+Output/*.exe
+Output/*.zip
+Output/*.appxbundle
+Output/*.msix
+logs/
+*.log

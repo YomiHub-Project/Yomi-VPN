@@ -1,0 +1,66 @@
+am: 283/307 (missing 24)
+ar: 307/307
+as: 285/307 (missing 22)
+be: 283/307 (missing 24)
+bg: 283/307 (missing 24)
+bn: 283/307 (missing 24)
+ca: 283/307 (missing 24)
+cs: 283/307 (missing 24)
+da: 283/307 (missing 24)
+de: 307/307
+el: 283/307 (missing 24)
+en: 307/307
+es: 307/307
+es_419: 307/307
+et: 283/307 (missing 24)
+eu: 283/307 (missing 24)
+fa: 283/307 (missing 24)
+fi: 283/307 (missing 24)
+fil: 283/307 (missing 24)
+fr: 307/307
+gl: 283/307 (missing 24)
+gu: 283/307 (missing 24)
+he: 283/307 (missing 24)
+hi: 285/307 (missing 22)
+hr: 283/307 (missing 24)
+hu: 283/307 (missing 24)
+id: 307/307
+it: 285/307 (missing 22)
+ja: 307/307
+ka: 283/307 (missing 24)
+kk: 283/307 (missing 24)
+km: 283/307 (missing 24)
+kn: 283/307 (missing 24)
+ko: 307/307
+lo: 283/307 (missing 24)
+lt: 283/307 (missing 24)
+lv: 283/307 (missing 24)
+ml: 283/307 (missing 24)
+mr: 283/307 (missing 24)
+ms: 283/307 (missing 24)
+my: 283/307 (missing 24)
+nb: 283/307 (missing 24)
+ne: 283/307 (missing 24)
+nl: 283/307 (missing 24)
+or: 283/307 (missing 24)
+pa: 283/307 (missing 24)
+pl: 283/307 (missing 24)
+pt: 307/307
+pt_BR: 307/307
+ro: 283/307 (missing 24)
+ru: 307/307
+si: 283/307 (missing 24)
+sk: 283/307 (missing 24)
+sl: 283/307 (missing 24)
+sq: 283/307 (missing 24)
+sr: 283/307 (missing 24)
+sv: 283/307 (missing 24)
+ta: 283/307 (missing 24)
+te: 283/307 (missing 24)
+th: 307/307
+tr: 285/307 (missing 22)
+uk: 283/307 (missing 24)
+ur: 283/307 (missing 24)
+uz: 283/307 (missing 24)
+zh: 307/307
+zh_Hant: 305/307 (missing 2)

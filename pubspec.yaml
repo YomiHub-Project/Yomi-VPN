@@ -1,6 +1,6 @@
 name: yomihub_plugin_vpn
 description: Built-in VPN & DNS layer (Tor, Cloudflare WARP, OpenVPN/VPN Gate, WireGuard, SoftEther, Xray, DoH, Auto-Tor, Cloudflare solver) for YomiHub.
-version: 0.6.8
+version: 0.6.9
 license: GPL-3.0
 publish_to: "none"
 

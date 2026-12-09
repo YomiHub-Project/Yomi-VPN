@@ -1,7 +1,7 @@
 {
   "id": "yomi-vpn",
   "name": "Yomi VPN & DNS",
-  "version": "0.6.8",
+  "version": "0.6.9",
   "minAppVersion": "0.6.8",
   "dataFiles": [
     {
@@ -10,5 +10,5 @@
       "sha256": "ad554a79a593ccf10f2c7a443160eb05d47da36fcbb02ee408ba161179f6917c"
     }
   ],
-  "changelog": "Initial Method A split for Yomi VPN & DNS subsystem and non-secret presets."
+  "changelog": "0.6.9: version synced with pubspec.yaml and YomiVpnPlugin; source/ re-synced with YomiHub 0.6.9; data unchanged. Shared helpers for the standalone Yomi-VPN app."
 }

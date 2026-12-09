@@ -1,0 +1,10 @@
+* text=auto
+# plugin data is verified by SHA-256 in manifest.json: never convert line endings
+data/** binary
+manifest.json text eol=lf
+*.so binary
+*.aar binary
+*.jar binary
+*.png binary
+*.ico binary
+*.pem text eol=lf

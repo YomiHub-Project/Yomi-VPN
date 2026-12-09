@@ -1,0 +1,104 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:yomi_vpn/app/net_check.dart';
+import 'package:yomi_vpn/yomihub/i18n/yomi_tr.dart';
+import 'package:yomi_vpn/yomihub/vpn/vpn_service.dart';
+
+/// IP / DNS leak check of the current connection.
+class NetCheckScreen extends StatefulWidget {
+  const NetCheckScreen({super.key});
+  @override
+  State<NetCheckScreen> createState() => _NetCheckScreenState();
+}
+
+class _NetCheckScreenState extends State<NetCheckScreen> {
+  List<NetCheckResult>? _rows;
+  bool _busy = false;
+  DateTime? _at;
+
+  Future<void> _run() async {
+    setState(() => _busy = true);
+    final r = await NetCheck.run();
+    if (!mounted) return;
+    setState(() {
+      _rows = r;
+      _busy = false;
+      _at = DateTime.now();
+    });
+  }
+
+  String _title(String k) => switch (k) {
+    'route' => tr('Đường đi của ứng dụng'),
+    'ip' => tr('Địa chỉ IP hiện tại'),
+    'cloudflare' => 'Cloudflare (WARP)',
+    'tor' => 'Tor',
+    'dns' => tr('Kiểm tra rò rỉ DNS'),
+    _ => k,
+  };
+
+  IconData _icon(String k) => switch (k) {
+    'route' => Icons.alt_route,
+    'ip' => Icons.public,
+    'cloudflare' => Icons.cloud_outlined,
+    'tor' => Icons.security,
+    'dns' => Icons.dns_outlined,
+    _ => Icons.info_outline,
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final vpn = YomiVpnService.instance;
+    final active = vpn.activeKinds();
+    return Scaffold(
+      appBar: AppBar(title: Text(tr('Kiểm tra kết nối'))),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: _busy ? null : _run,
+        icon: _busy
+            ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
+            : const Icon(Icons.play_arrow),
+        label: Text(tr('Kiểm tra')),
+      ),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(0, 8, 0, 96),
+        children: [
+          Card(
+            margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+            child: ListTile(
+              leading: Icon(active.isEmpty ? Icons.vpn_key_off_outlined : Icons.vpn_lock,
+                  color: active.isEmpty ? null : Colors.green),
+              title: Text(active.isEmpty ? tr('VPN đang tắt') : tr('VPN đang bật')),
+              subtitle: Text(active.isEmpty ? '—' : active.map((k) => k.name).join(', ')),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+            child: Text(
+              tr('Kiểm tra địa chỉ IP, Tor, Cloudflare WARP và máy chủ DNS đang trả lời (rò rỉ DNS) qua đúng đường đi của ứng dụng. Để kiểm cho toàn thiết bị, mở trình duyệt tới ipleak.net hoặc dnsleaktest.com khi VPN đang bật.'),
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+          ),
+          if (_rows == null && !_busy)
+            Padding(
+              padding: const EdgeInsets.all(32),
+              child: Center(child: Text(tr('Bấm "Kiểm tra" để bắt đầu.'))),
+            ),
+          for (final r in _rows ?? const <NetCheckResult>[])
+            ListTile(
+              leading: Icon(_icon(r.label)),
+              title: Text(_title(r.label)),
+              subtitle: SelectableText(r.value),
+              trailing: r.ok == null
+                  ? null
+                  : Icon(r.ok! ? Icons.check_circle : Icons.cancel, color: r.ok! ? Colors.green : Colors.grey),
+              onLongPress: () => Clipboard.setData(ClipboardData(text: r.value)),
+            ),
+          if (_at != null)
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: Text('${_at!.toLocal()}'.split('.').first, style: Theme.of(context).textTheme.bodySmall),
+            ),
+        ],
+      ),
+    );
+  }
+}
