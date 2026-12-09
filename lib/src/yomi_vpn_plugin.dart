@@ -11,7 +11,7 @@ class YomiVpnPlugin implements YomiPlugin {
   String get name => 'Yomi VPN & DNS';
 
   @override
-  String get version => '0.6.8';
+  String get version => '0.6.9';
 
   @override
   String get minAppVersion => '0.6.8';
