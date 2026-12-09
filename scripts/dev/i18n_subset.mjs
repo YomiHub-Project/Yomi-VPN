@@ -54,6 +54,18 @@ for (const f of files) {
     keys.add(k);
   }
 }
+// Texts passed to tr() indirectly (e.g. `tr(e.value)` over a const map such as
+// the country list in vpn_tunnels.dart): any plain string literal in app/lib that
+// YomiHub's English file translates is kept too.
+const yhEn = JSON.parse(fs.readFileSync(path.join(src, 'en.json'), 'utf8'));
+const ownEn = fs.existsSync(path.join(own, 'en.json')) ? JSON.parse(fs.readFileSync(path.join(own, 'en.json'), 'utf8')) : {};
+for (const f of files) {
+  const t = fs.readFileSync(f, 'utf8');
+  for (const m of t.matchAll(one)) {
+    const k = unesc(m[0].slice(1, -1));
+    if (k.length > 1 && !k.includes('$') && (k in yhEn || k in ownEn) && /[^\x00-\x7F]/.test(k)) keys.add(k);
+  }
+}
 const sorted = [...keys].sort();
 fs.mkdirSync(out, { recursive: true });
 fs.writeFileSync(path.join(repo, 'app', 'i18n', 'KEYS.json'), JSON.stringify(sorted, null, 2) + '\n');

@@ -12,6 +12,24 @@ import 'package:yomi_vpn/yomihub/ui/system_insets.dart';
 
 const kSeed = Color(0xFF2F6FE4);
 
+final List<Locale> _supported = [
+  for (final c in kLanguageNames.keys) _toLocale(c),
+].where(GlobalMaterialLocalizations.delegate.isSupported).toList();
+
+Locale _toLocale(String code) {
+  final p = code.split('_');
+  if (p.length == 1) return Locale(p[0]);
+  if (p[1] == 'Hant') return Locale.fromSubtags(languageCode: p[0], scriptCode: 'Hant');
+  return Locale(p[0], p[1] == '419' ? '419' : p[1]);
+}
+
+Locale _materialLocale(String code) {
+  final l = _toLocale(code);
+  if (GlobalMaterialLocalizations.delegate.isSupported(l)) return l;
+  final base = Locale(l.languageCode);
+  return GlobalMaterialLocalizations.delegate.isSupported(base) ? base : const Locale('en');
+}
+
 ThemeMode themeModeFromPrefs() => switch (YomiPrefs.get<String>('themeMode', 'system')) {
   'light' => ThemeMode.light,
   'dark' => ThemeMode.dark,
@@ -52,7 +70,10 @@ class YomiVpnApp extends ConsumerWidget {
             theme: _theme(Brightness.light),
             darkTheme: _theme(Brightness.dark),
             localizationsDelegates: GlobalMaterialLocalizations.delegates,
-            supportedLocales: const [Locale('en'), Locale('vi')],
+            // Material texts (tab labels for TalkBack, dialogs, date pickers) follow
+            // the language chosen in Settings; unknown codes fall back to English.
+            locale: _materialLocale(YomiTr.lang),
+            supportedLocales: _supported,
             builder: (context, child) {
               final dark = Theme.of(context).brightness == Brightness.dark;
               Widget w = AnnotatedRegion<SystemUiOverlayStyle>(
