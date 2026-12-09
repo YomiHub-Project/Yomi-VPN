@@ -1,0 +1,30 @@
+# 12 — Nhật ký phiên làm việc (Yomi-VPN)
+
+> **Bản nháp Phần S** đặt tại `r2/second_brain/` để Claude rà soát và hợp nhất vào `W\A.I Brain - Second Brain\12_session log_nhat_ky_phien_lam_viec.md`. Giữ nguyên tên tệp có dấu cách ở `session log`.
+
+---
+
+## Mẫu bảng nhật ký cho mỗi phiên làm việc
+
+Mỗi phiên cập nhật dự án (Claude, Antigravity, hoặc chủ dự án) bổ sung một hàng hoặc một mục theo mẫu sau (`00_README_READ_FIRST_DOC_TRUOC.md:14`):
+
+| Ngày | Phiên / Tác nhân | Hạng mục thực hiện | Kết quả & bằng chứng kiểm chứng | Tồn đọng / Lưu ý phiên sau |
+|---|---|---|---|---|
+| `dd/MM/yyyy` | `<Claude / Antigravity / ...>` | `<Tóm tắt thay đổi mã, build, test, tài liệu>` | `<PASS/FAIL + lệnh/tệp xác nhận>` | `<Việc cần làm tiếp / lưu ý>` |
+
+---
+
+## Nhật ký các phiên
+
+### 09/12/2026 — Phiên 0.0.1: Khởi dựng ứng dụng độc lập, điều phối Swarm1 (r1) & chuẩn bị Swarm1 (r2)
+
+> Tổng hợp từ `W\audit\audit-0.0.1\antigravity\NOTES_swarm1_001.md` và `W\audit\audit-0.0.1\antigravity\REVIEW_swarm1_claude.md`.
+
+| Hạng mục | Thực hiện | Kết quả & bằng chứng | Ghi chú kỹ thuật |
+|---|---|---|---|
+| **Khởi tạo Swarm1 (đợt 1, 10:33–10:55)** | Claude điều phối → Antigravity `/swarm` | Dựng đợt 1 (`a6_recipe`, `i18n`, `reviewer`, `monitor`), bật lịch cập nhật `NOTES_swarm1_001.md` 5 phút/lần (`NOTES_swarm1_001.md:3-9`). | Gặp `429 RESOURCE_EXHAUSTED` khi chạy song song; chuyển đổi linh hoạt giữa `claude-sonnet-5-5-high` và `gemini-4-neon-high` để hoàn tất (`NOTES_swarm1_001.md:10, 14`). |
+| **Phần A — Công thức dựng Android 6 & đóng gói Windows** | Antigravity `@a6_recipe`, kiểm chéo `@reviewer` & Claude | **ĐẠT & ĐƯỢC CHẤP NHẬN (ACCEPTED):** `BUILD_RECIPE_001.md` (34.7 KB). `@reviewer` kiểm 2 vòng (`DONE_r1_A.txt`); Claude kiểm khớp `make_appxbundle_069.ps1:118,149`, `YomiHubSetup.cs:35-37`, `make_installer_exe_069.ps1:10`, không lộ mật khẩu/token (`REVIEW_swarm1_claude.md:7`; `NOTES_swarm1_001.md:12`). | Claude sử dụng trực tiếp cho pha (c) đóng gói/dựng (`REVIEW_swarm1_claude.md:7`). |
+| **Phần I & I-bis — Đa ngôn ngữ (`i18n`)** | Claude (phần gốc) + Antigravity `@i18n` (66 ngôn ngữ & 51 tệp `new_keys`) | **ĐẠT & ĐƯỢC CHẤP NHẬN:** Claude tạo `scripts/dev/i18n_subset.mjs` (307 khóa), `i18n_new_keys.mjs` (22 khóa × 14+1 ngôn ngữ), kiểm `app/test/widget_test.dart` **PASS** (`REVIEW_swarm1_claude.md:14-16`). Antigravity nộp `i18n/new_keys/*.json` (51 ngôn ngữ × 22 khóa) & `CHECK.txt` (`DONE_r1_I.txt`, `node check_i18n.mjs` `STATUS: PASS`); Claude kiểm lại bằng `node` khớp 100%, gộp vào `Yomi-VPN/app/i18n/` và lấy thêm 2 khóa Auto-Tor còn thiếu ở 48 ngôn ngữ → `app/i18n/COVERAGE.txt` đạt **66/66 ngôn ngữ, 307/307 khóa** (`REVIEW_swarm1_claude.md:24-26`; `NOTES_swarm1_001.md:18`). | `i18n/vpn_keys.json` (345 khóa) chỉ giữ tham khảo do lấy từ YomiHub trước khi tách scope, có 62 khóa không dùng trong app (`REVIEW_swarm1_claude.md:8`). |
+| **Phần Q — Kế hoạch kiểm thử thiết bị & Windows** | Antigravity `@test_planner` | **ĐẠT r1 (`DONE_r1_Q.txt`):** `DEVICE_TEST_PLAN_001.md` gồm **43 ca** (`14` AVD Android 6 + `14` Note 9 + `15` Windows 11), kèm lệnh PowerShell/ADB/PrintWindow/ffmpeg và kiểm ngoài app (`NOTES_swarm1_001.md:16, 18`; `REVIEW_r1.md:87-101`). | Chờ Claude chạy thực tế và đối chiếu trong pha (d)/(e) (`REVIEW_swarm1_claude.md:27`). |
+| **Phần D — Tài liệu & GitHub Pages nháp** | Antigravity `@doc_writer` | **ĐẠT r1 (`DONE_r1_D.txt`):** 6 tệp trong `docs_draft/` (`README.md`, `FEATURE_PROOF.md`, `index.html`, `privacy.html`, `en/index.html`, `en/privacy.html`), 0 URL ngoài ngoại lệ, 15 `tệp:dòng` kiểm khớp (`NOTES_swarm1_001.md:17-18`; `REVIEW_r1.md:34-68`). | Chờ Claude kiểm lệnh/grep/HTML trước khi hợp nhất ở pha (d)/(e) (`REVIEW_swarm1_claude.md:27`). |
+| **Nghiệm thu r1 & chuyển tiếp r2** | `@reviewer` + Claude điều phối | Hoàn tất `REVIEW_r1.md` và `DONE_r1.txt` (4/4 phần ĐẠT lúc 10:55; `NOTES_swarm1_001.md:18`, `DONE_r1.txt:1-3`). Claude điền trước 6 tệp Second Brain (`00`, `01`, `04`, `06`, `09`, `10`) và mở đợt 2 (`BRIEF_swarm1_002.md`) giao Antigravity hoàn thiện bản nháp `r2/` (Phần R Release Notes/Changelog, Phần N Technical Update Notes, Phần S 7 tệp Second Brain còn trống, Phần T mục lục `tests_README.md`). | Sau khi `@reviewer-2` nghiệm thu `r2/`, Claude rà soát hợp nhất, chạy build + kiểm thử thiết bị thật và phát hành `v0.0.1`. |
