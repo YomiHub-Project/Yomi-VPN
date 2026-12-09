@@ -14,8 +14,8 @@ import 'package:yomi_vpn/yomihub/ui/app_log_screen.dart';
 import 'package:yomi_vpn/yomihub/ui/liquid_glass.dart';
 
 const kRepoUrl = 'https://github.com/${AppIdentity.repo}';
-const kHomeUrl = 'https://yomihub-project.github.io/Yomi-VPN/';
-const kPrivacyUrl = 'https://yomihub-project.github.io/Yomi-VPN/privacy.html';
+const kHomeUrl = 'https://yomihub-project.github.io/Yomi-Website/yomi-vpn/';
+const kPrivacyUrl = 'https://yomihub-project.github.io/Yomi-Website/yomi-vpn/privacy.html';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
