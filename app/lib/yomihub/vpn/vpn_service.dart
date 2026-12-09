@@ -1339,11 +1339,17 @@ class YomiVpnService extends ChangeNotifier {
       // last time is tried first.
       final saved = int.tryParse('${_box?.get('warpPort', defaultValue: '') ?? ''}');
       final ports = <int?>{saved, null, 500, 4500, 1701, 854};
-      var reached = !Platform.isAndroid;
-      for (final port in Platform.isAndroid ? ports : const <int?>{null}) {
+      // Windows (Yomi-VPN 0.0.1, Win 11 GUI test): Xray was up but its
+      // WireGuard session passed no traffic (TLS "terminated during
+      // handshake" on 127.0.0.1:10809) while a fresh Xray with the same
+      // config worked. The tunnel is now checked through the local proxy and
+      // Xray is restarted on the next port when the check fails.
+      final checked = Platform.isAndroid || Platform.isWindows;
+      var reached = !checked;
+      for (final port in checked ? ports : const <int?>{null}) {
         await _channel.invokeMethod('warpUp', {'config': _warpConfig(acc, pkg, port: port)});
-        if (!Platform.isAndroid) break;
-        if (await _warpReachable()) {
+        if (!checked) break;
+        if (await _warpReachable(viaLocalProxy: Platform.isWindows)) {
           reached = true;
           await _put('warpPort', port?.toString() ?? '');
           AppLogger.log('[VPN] WARP đã bắt tay với Cloudflare (cổng ${port ?? 2408})',
@@ -1385,9 +1391,10 @@ class YomiVpnService extends ChangeNotifier {
 
   /// True when YomiHub's own traffic (always inside the WARP tunnel's app
   /// scope) comes out at Cloudflare with WARP on.
-  Future<bool> _warpReachable() async {
+  Future<bool> _warpReachable({bool viaLocalProxy = false}) async {
     await Future<void>.delayed(const Duration(seconds: 1));
     final c = HttpClient()..connectionTimeout = const Duration(seconds: 6);
+    if (viaLocalProxy) c.findProxy = (_) => 'PROXY 127.0.0.1:${WinVpnBackend.httpPort}';
     try {
       final rq = await c.getUrl(Uri.parse('https://www.cloudflare.com/cdn-cgi/trace'));
       final rs = await rq.close().timeout(const Duration(seconds: 6));
