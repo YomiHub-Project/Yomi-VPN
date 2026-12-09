@@ -26,6 +26,12 @@ host=github.com
 | 18 | `adb exec-out screencap > tệp` hỏng ảnh, video `screenrecord` mất | PowerShell 5 đổi byte; job chết khi lệnh PowerShell kết thúc | `screencap` ra `/sdcard` rồi `pull`; mở và dừng quay trong cùng một lệnh (`scripts/dev/adb_test.ps1`) |
 | 19 | Chuỗi truyền gián tiếp vào `tr()` không được dịch | bộ trích khóa chỉ thấy `tr('…')` | `i18n_subset.mjs` giữ thêm chuỗi không-ASCII có trong `en.json` của YomiHub |
 | 20 | Tor: ipinfo.io trả 403 | nút thoát Tor bị chặn | Dự phòng ip-api.com → ipify trong `net_check.dart` |
+| 21 | Kiểm thử Windows từ phiên Claude cho kết quả sai (thiếu DLL, trình duyệt không qua proxy) | Phiên Claude chạy trong gói MSIX: tệp `%LOCALAPPDATA%` **và registry HKCU** của tiến trình con bị ảo hoá vào `PackagesClaude_…ocalcache` | Chạy app cần kiểm từ Explorer (người dùng bấm đúp) hoặc trong Windows Sandbox; đừng kết luận lỗi proxy/cài đặt khi app được mở từ shell của Claude |
+| 22 | `Setup.exe` bị chặn trong Windows Sandbox | Sandbox 24H2 bật Smart App Control; exe chưa ký | Trong Sandbox: `VerifiedAndReputablePolicyState=0` + `CiTool --refresh`; bản phát hành cần ký số Authenticode. Kịch bản: `scripts/test/windows_sandbox/` |
+| 23 | Ảnh chụp cửa sổ Windows Sandbox chỉ là màu đen (cả WGC lẫn công cụ điều khiển máy tính) | Nội dung phiên Sandbox được bảo vệ khỏi chụp | Quay cả màn hình (`gfxcapture=monitor_idx=0`) và đọc kết quả bằng tệp ghi vào thư mục ánh xạ |
+| 24 | Windows WARP báo Connected nhưng không có mạng | Phiên WireGuard trong Xray kẹt ở lần bắt tay đầu | Luôn kiểm `cdn-cgi/trace` qua `127.0.0.1:10809` sau khi bật, thử cổng kế tiếp (đã sửa trong `vpn_service.dart`) |
+| 25 | ipleak.net WebRTC lộ IP thật ở chế độ "toàn máy tính" Windows | Proxy hệ thống không bọc UDP/WebRTC | Ghi rõ là giới hạn; muốn che hẳn cần TUN (WireGuard/OpenVPN) |
+| 26 | Video quay bằng ffmpeg bị hỏng khi dừng bằng kill | MP4 thường ghi `moov` khi kết thúc | Dùng `-movflags +frag_keyframe+empty_moov` |
 
 ## Thay đổi trong mã dùng chung cần chép ngược về YomiHub overlay
 - `yomihub/vpn/vpn_service.dart`: `static WarpMode defaultWarpMode = WarpMode.app;` và `init` đọc `defaultValue: defaultWarpMode.index` (YomiHub giữ `app`, Yomi-VPN đặt `device` trong `main.dart`).

@@ -39,3 +39,14 @@ Mỗi phiên cập nhật dự án (Claude, Antigravity, hoặc chủ dự án) 
 | Lỗi sửa | 5 lỗi app (IP qua Tor, tên quốc gia, ngôn ngữ Material, nút bị che, cửa sổ trắng) + 3 lỗi môi trường dựng (nuget, stderr PS5, chọn SDK) |
 | Phát hành | main 8224b06; Release v0.0.1 (6 APK, Setup.exe, portable.zip, appxbundle, RootCA.cer, Install-*.bat/.ps1, SHA256SUMS.txt); Pages bật (main /docs), homepage repo trỏ Pages |
 | Tồn đọng | Test giao diện Windows (WARP/Tor toàn máy + kiểm ngoài app); chuyển ngược mã dùng chung về YomiHub (mục 04); ARM64 cần máy ARM64 để dựng |
+
+### 09/12/2026 (14:05–15:10) — Claude + điều phối: kiểm thử giao diện Windows, máy ảo, sửa lỗi lần 2
+
+| Hạng mục | Kết quả |
+|---|---|
+| Windows GUI lần 1 | WARP "Connected" nhưng không có mạng (Xray/WireGuard kẹt) → sửa `vpn_service.dart`; tab Kiểm tra không cập nhật trạng thái → sửa `net_check_screen.dart` |
+| Dựng lại toàn bộ | `build_all.ps1` (6 APK + Setup/portable/appxbundle + SHA256SUMS) |
+| AVD Android 6 (lần 2) | WARP + Tor toàn thiết bị ĐẠT, ngoài app qua trình duyệt hệ thống |
+| Windows bản sửa (ngoài gói Claude) | WARP: Cốc Cốc warp=on, ipleak DNS Cloudflare; Tor: check.torproject.org ĐẠT; tắt VPN khôi phục proxy |
+| Windows Sandbox | Setup bị Smart App Control chặn (chưa ký) → tắt SAC trong Sandbox → cài + chạy ĐẠT |
+| Đã biết | WebRTC lộ IP ở chế độ proxy hệ thống; SAC chặn exe chưa ký; banner WebView2 đẩy danh sách |

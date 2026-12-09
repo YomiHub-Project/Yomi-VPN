@@ -1,0 +1,10 @@
+﻿<Configuration>
+  <VGpu>Enable</VGpu>
+  <Networking>Enable</Networking>
+  <MappedFolders>
+    <MappedFolder><HostFolder>D:\A.I Project\A.I Project - Yomi-VPN\Output</HostFolder><SandboxFolder>C:\Output</SandboxFolder><ReadOnly>true</ReadOnly></MappedFolder>
+    <MappedFolder><HostFolder>D:\A.I Project\A.I Project - Yomi-VPN\jobs\sandbox</HostFolder><SandboxFolder>C:\job</SandboxFolder><ReadOnly>true</ReadOnly></MappedFolder>
+    <MappedFolder><HostFolder>D:\A.I Project\A.I Project - Yomi-VPN\evidence_raw\0.0.1\sandbox</HostFolder><SandboxFolder>C:\evidence</SandboxFolder><ReadOnly>false</ReadOnly></MappedFolder>
+  </MappedFolders>
+  <LogonCommand><Command>powershell -NoProfile -ExecutionPolicy Bypass -File C:\job\sandbox_setup.ps1</Command></LogonCommand>
+</Configuration>
