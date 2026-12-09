@@ -28,3 +28,14 @@ Mỗi phiên cập nhật dự án (Claude, Antigravity, hoặc chủ dự án) 
 | **Phần Q — Kế hoạch kiểm thử thiết bị & Windows** | Antigravity `@test_planner` | **ĐẠT r1 (`DONE_r1_Q.txt`):** `DEVICE_TEST_PLAN_001.md` gồm **43 ca** (`14` AVD Android 6 + `14` Note 9 + `15` Windows 11), kèm lệnh PowerShell/ADB/PrintWindow/ffmpeg và kiểm ngoài app (`NOTES_swarm1_001.md:16, 18`; `REVIEW_r1.md:87-101`). | Chờ Claude chạy thực tế và đối chiếu trong pha (d)/(e) (`REVIEW_swarm1_claude.md:27`). |
 | **Phần D — Tài liệu & GitHub Pages nháp** | Antigravity `@doc_writer` | **ĐẠT r1 (`DONE_r1_D.txt`):** 6 tệp trong `docs_draft/` (`README.md`, `FEATURE_PROOF.md`, `index.html`, `privacy.html`, `en/index.html`, `en/privacy.html`), 0 URL ngoài ngoại lệ, 15 `tệp:dòng` kiểm khớp (`NOTES_swarm1_001.md:17-18`; `REVIEW_r1.md:34-68`). | Chờ Claude kiểm lệnh/grep/HTML trước khi hợp nhất ở pha (d)/(e) (`REVIEW_swarm1_claude.md:27`). |
 | **Nghiệm thu r1 & chuyển tiếp r2** | `@reviewer` + Claude điều phối | Hoàn tất `REVIEW_r1.md` và `DONE_r1.txt` (4/4 phần ĐẠT lúc 10:55; `NOTES_swarm1_001.md:18`, `DONE_r1.txt:1-3`). Claude điền trước 6 tệp Second Brain (`00`, `01`, `04`, `06`, `09`, `10`) và mở đợt 2 (`BRIEF_swarm1_002.md`) giao Antigravity hoàn thiện bản nháp `r2/` (Phần R Release Notes/Changelog, Phần N Technical Update Notes, Phần S 7 tệp Second Brain còn trống, Phần T mục lục `tests_README.md`). | Sau khi `@reviewer-2` nghiệm thu `r2/`, Claude rà soát hợp nhất, chạy build + kiểm thử thiết bị thật và phát hành `v0.0.1`. |
+
+### 09/12/2026 (11:00–14:00) — Claude: kiểm thử thiết bị, sửa lỗi, dựng bản cuối, phát hành v0.0.1
+
+| Hạng mục | Kết quả |
+|---|---|
+| Note 9 (Android 10) | WARP, Tor, VPN Gate ĐẠT cả trong và ngoài app (cdn-cgi/trace, check.torproject.org, ipleak.net); ngôn ngữ, Liquid Glass, chủ đề, cập nhật, DoH ĐẠT |
+| AVD Android 6 | APK android6 chạy, HTTPS ĐẠT, WARP toàn máy ĐẠT (trình duyệt hệ thống warp=on) |
+| Windows 11 x64 | Setup.exe /quiet ĐẠT; lỗi cửa sổ trắng → đã sửa bằng runner YomiHub; tor.exe đi kèm IsTor=true. Kiểm thử giao diện (bật VPN từ app) chờ chủ dự án bấm Cho phép quyền điều khiển cửa sổ |
+| Lỗi sửa | 5 lỗi app (IP qua Tor, tên quốc gia, ngôn ngữ Material, nút bị che, cửa sổ trắng) + 3 lỗi môi trường dựng (nuget, stderr PS5, chọn SDK) |
+| Phát hành | main 8224b06; Release v0.0.1 (6 APK, Setup.exe, portable.zip, appxbundle, RootCA.cer, Install-*.bat/.ps1, SHA256SUMS.txt); Pages bật (main /docs), homepage repo trỏ Pages |
+| Tồn đọng | Test giao diện Windows (WARP/Tor toàn máy + kiểm ngoài app); chuyển ngược mã dùng chung về YomiHub (mục 04); ARM64 cần máy ARM64 để dựng |
