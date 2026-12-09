@@ -16,6 +16,25 @@ class _NetCheckScreenState extends State<NetCheckScreen> {
   bool _busy = false;
   DateTime? _at;
 
+  // The tabs stay alive (IndexedStack): without listening, the status card
+  // kept "VPN is off" after a VPN was switched on in the VPN tab (0.0.1,
+  // Win 11 GUI test).
+  void _vpnChanged() {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    YomiVpnService.instance.addListener(_vpnChanged);
+  }
+
+  @override
+  void dispose() {
+    YomiVpnService.instance.removeListener(_vpnChanged);
+    super.dispose();
+  }
+
   Future<void> _run() async {
     setState(() => _busy = true);
     final r = await NetCheck.run();

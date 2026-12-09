@@ -1,0 +1,15 @@
+﻿=== run 2026-12-09T14:45:09.5610168+07:00  Microsoft Windows NT 10.0.26100.0
+14:45:11 setup Yomi-VPN-0.0.1-windows-x64-Setup.exe 43266560
+14:45:11 dotnet release=533320
+14:45:15 sandbox Smart App Control state (VerifiedAndReputablePolicyState)=1 mp=
+14:45:17 with SAC: setup start FAILED: This command cannot be run due to the error: An Application Control policy has blocked this file.
+14:45:18 CiTool refresh: {"OperationResult":0}
+14:45:26 setup exit 0 hasExited=True
+14:45:26 setup file still present=True
+14:45:27 EVT Microsoft-Windows-Security-SPP: License Activation (slui.exe) failed with the following error code: hr=0x800704CF Command-line arguments: RuleId=31e71c49-8da7-4a2f-ad92-45d98a1c79ba;Action=AutoActivate;AppId=55c92734-d682-4d71-983e-d6ec3f16059f;SkuId=8b351c9c-f398-4515-9900-09df49427262;NotificationInterval=1440;Trigger=UserLogon;
+14:45:27 exe present=True (C:\Users\WDAGUtilityAccount\AppData\Local\Yomi-VPN) after 0s
+14:45:27 concrt140.dll=324208, dartjni.dll=61952, flutter_inappwebview_windows_plugin.dll=1485312, flutter_secure_storage_windows_plugin.dll=159744, flutter_windows.dll=21274112, msvcp140.dll=557728, msvcp140_1.dll=35952, msvcp140_2.dll=280200, native_assets.json=45, Uninstall Yomi-VPN.exe=407552, url_launcher_windows_plugin.dll=98304, vcruntime140.dll=124544, vcruntime140_1.dll=49792, WebView2Loader.dll=160320, Yomi-VPN.exe=465408
+14:45:27 uninstall key=True startmenu=True
+14:45:53 running=True title=Yomi-VPN
+14:45:53 result=ok; attempt=0; gpu=default; impeller=0; auto=0; explicit=0; blank_count=0; color=000000; present=flip; flip_swapchains=1; flip_refused=0; time=2026-12-09 14:45:41
+14:45:53 done

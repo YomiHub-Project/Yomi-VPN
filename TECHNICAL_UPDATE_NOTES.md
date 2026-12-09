@@ -272,6 +272,8 @@ Chủ dự án yêu cầu tạo và duy trì tài liệu này từ ngày 25/10/2
 | Cài APK `android6-x86_64`, mở | ĐẠT — TotalTime 1638 ms |
 | HTTPS trên Android 6 (bộ CA đi kèm) | ĐẠT — kiểm tra kết nối lấy được IP, WARP, Tor, DNS |
 | WARP toàn thiết bị | ĐẠT — trình duyệt hệ thống (Chrome 44) mở `cdn-cgi/trace`: warp=on |
+| **Lần 2 (bản dựng lại 14:2x, `avd_android6/r2/`)**: cài đè, WARP tự bật lại | ĐẠT — tab Kiểm tra hiện "VPN đang bật • warp" ngay (lỗi 9 đã sửa); IP Cloudflare, warp=on, DNS Cloudflare HK; trình duyệt hệ thống `cdn-cgi/trace` warp=on |
+| Lần 2: chuyển WARP → Tor | ĐẠT — hộp thoại "Chỉ bật được 1 dịch vụ VPN"; "Tor • Connected • HTTP 8118 • SOCKS 9050 • Whole device" sau ~5 s; trình duyệt hệ thống `ip-api.com` (HTTP) → IP thoát Tor ở Luxembourg (proxy=true). Trang HTTPS dùng Let's Encrypt (check.torproject.org) bị trình duyệt Android 6 báo lỗi chứng chỉ vì kho CA của hệ thống cũ — app chỉ cài CA cho chính nó, không phải lỗi app |
 
 **Windows 11 x64 (26H2, build 26300) — `windows/`**
 | Ca | Kết quả |
@@ -279,7 +281,20 @@ Chủ dự án yêu cầu tạo và duy trì tài liệu này từ ngày 25/10/2
 | `Setup.exe /quiet` | ĐẠT — exit 0, `HKCU\…\Uninstall\Yomi-VPN` (DisplayVersion 0.0.1, Publisher YomiHub Project), lối tắt Start menu |
 | Mở ứng dụng | Bản đầu: **cửa sổ trắng** (lỗi 5 bên dưới) → sau khi sửa: ĐẠT, hiện đủ 4 tab, chữ tiếng Anh theo ngôn ngữ hệ thống |
 | `tor.exe` đi kèm (`yomihub_bin\tor`) | ĐẠT — tự khởi động, `curl --socks5-hostname` tới check.torproject.org/api/ip: `IsTor:true` |
-| Bật VPN từ giao diện, kiểm tra ngoài app | Xem mục D (cần chủ dự án duyệt quyền điều khiển cửa sổ) |
+| Bật WARP từ giao diện (bản đầu, 14:05) | **TRƯỢT** — "Connected" nhưng tab Kiểm tra: 4 dòng `HandshakeException` qua `127.0.0.1:10809` → lỗi 8, đã sửa (`windows/w02b`, `wv01`) |
+| Bản sửa (portable, chạy **ngoài** gói Claude bằng Explorer, 14:55–14:58): WARP | ĐẠT — Connected ~20–25 s; tab Kiểm tra cập nhật ngay; IP Cloudflare AS13335, warp=on, DNS Cloudflare; Cốc Cốc `cdn-cgi/trace` warp=on; ipleak.net: IP + 2 DNS Cloudflare (`w04`–`w06`) |
+| Bản sửa: Tor (proxy hệ thống) | ĐẠT — "Connected • HTTP 10809 • SOCKS 9150" ~40 s; Cốc Cốc check.torproject.org "Congratulations. This browser is configured to use Tor" (`w07`, `w08`) |
+| Tắt VPN | ĐẠT — proxy hệ thống được khôi phục, `cdn-cgi/trace` về IP nhà, warp=off (`w09`) |
+| **Đã biết:** WebRTC | ipleak.net phần WebRTC vẫn thấy IP thật (IPv4 + IPv6) ở chế độ "toàn máy tính" = proxy hệ thống: WebRTC/UDP không đi qua HTTP proxy. Không phải lỗi mới — giới hạn của chế độ proxy; muốn che WebRTC cần tắt WebRTC trong trình duyệt/tiện ích chặn WebRTC, hoặc dùng WireGuard/OpenVPN (TUN) thay vì proxy |
+| **Đã biết (giao diện):** banner WebView2 | Sau khi bật một dịch vụ, banner "WebView2 … only changes route after restarting" chèn lên đầu danh sách làm các mục bị đẩy xuống — bấm tiếp dễ trúng mục khác. Để bản sau |
+| Kiểm thử trong gói Claude | Khi chạy từ phiên Claude (gói MSIX), tệp **và registry HKCU** bị ảo hoá: proxy hệ thống ghi vào bản ảo nên trình duyệt thật không thấy (lỗi giả, không phải lỗi app); Setup cài vào `…PackagesClaude_…LocalCache`. Kiểm thử Windows phải chạy app từ Explorer hoặc trong Windows Sandbox |
+
+**Windows Sandbox (Windows 11 24H2 sạch) — `windows_sandbox/`**
+| Ca | Kết quả |
+|---|---|
+| `Setup.exe /quiet` khi Smart App Control bật (mặc định của Sandbox) | **BỊ CHẶN** — "An Application Control policy has blocked this file" (exe chưa ký số) → lỗi 11, giới hạn đã biết |
+| Tắt SAC trong Sandbox (`VerifiedAndReputablePolicyState=0`, `CiTool --refresh`) rồi `Setup.exe /quiet` | ĐẠT — exit 0, đủ tệp + `Uninstall Yomi-VPN.exe`, khoá Uninstall, Start menu; app chạy, `win_render_state`: `result=ok present=flip` (không cửa sổ trắng trên máy sạch) |
+| Bật VPN trong Sandbox | Không làm được: nội dung cửa sổ Sandbox bị chặn chụp (Windows Graphics Capture ra màu đen) nên không điều khiển giao diện được — VPN đã kiểm ở dòng "Bản sửa" phía trên |
 
 #### D. Lỗi tìm thấy khi kiểm thử và cách sửa
 1. **Tor: dòng "Địa chỉ IP hiện tại" báo `HttpException: HTTP 403`** — ipinfo.io chặn nút thoát Tor. Sửa `app/lib/app/net_check.dart`: thử ipinfo.io → `ip-api.com` → `api.ipify.org`.
@@ -289,6 +304,10 @@ Chủ dự án yêu cầu tạo và duy trì tài liệu này từ ngày 25/10/2
 5. **Windows 11: cửa sổ trắng mãi** (Dart vẫn chạy, đã vẽ khung đầu) — cùng lỗi YomiHub 0.4.4–0.5.7.1 đã gặp: Flutter 3.47 vẽ bằng Impeller/ANGLE, swap chain kiểu blt. Sửa: chép `main.cpp` của runner YomiHub (`yh_present` swap chain flip-model + `yh_render` chọn GPU/Impeller, mặc định Skia) bằng `scripts/dev/port_runner.mjs` (đổi thư mục cấu hình sang `%APPDATA%\YomiHub Project\Yomi-VPN`, biến môi trường `YOMIVPN_GPU|IMPELLER|RENDER_AUTO|PRESENT`, bỏ app_links). Trạng thái ghi ở `win_render_state.txt`: `result=ok present=flip`. Đồng thời `main.dart` không chờ WebView2 trước `runApp` nữa (chỉ bộ giải Cloudflare cần, có timeout 20 s).
 6. **Môi trường dựng Windows** — (a) PowerShell 5 biến dòng stderr của `flutter` thành lỗi khi chuyển hướng: chạy qua `cmd /c`; (b) `flutter_inappwebview_windows` cần `nuget.exe`: thêm `D:\yh\tools\nuget` vào PATH và xoá `CMakeCache.txt` cũ (giữ `NUGET-NOTFOUND`); (c) `make_appxbundle.ps1` chọn nhầm Windows SDK 10.0.15063 (thư mục nào cũng tên `x64`): sắp theo phiên bản thư mục cha và chỉ lấy SDK có `makeappx.exe`.
 7. **Android 6: hợp nhất manifest lỗi** "minSdkVersion 23 cannot be smaller than 24 declared in tor-android-…-yh23.aar" — thêm `<uses-sdk tools:overrideLibrary="…"/>` vào `AndroidManifest.xml` (các thư viện này đã được vá cho API 23).
+8. **Windows: bật WARP báo "Đã kết nối" nhưng không trang nào vào được** (kiểm thử giao diện Windows 11, 14:05–14:07: tab Kiểm tra cả 4 dòng `HandshakeException: Connection terminated during handshake`, đường đi `http://127.0.0.1:10809`). Xray mở cổng 10808/10809 nhưng phiên WireGuard không chuyển dữ liệu; một Xray mới với **đúng cấu hình đó** cho `warp=on` ở cổng 2408/500/1701/854 → UDP không bị chặn, phiên đầu bị kẹt (khả năng do vừa đăng ký tài khoản WARP). Trên Windows mã cũ không kiểm tra gì (`reached = !Platform.isAndroid`). Sửa `app/lib/yomihub/vpn/vpn_service.dart`: Windows cũng kiểm `cdn-cgi/trace` **qua proxy cục bộ** (`_warpReachable(viaLocalProxy: true)`), không đạt thì khởi động lại Xray ở cổng kế tiếp (2408 → 500 → 4500 → 1701 → 854), hết cổng thì tắt WARP và báo lỗi. Video trước khi sửa: `tests/test app/windows/wv01_warp_fail_before_fix.mp4`.
+9. **Tab Kiểm tra vẫn ghi "VPN đang tắt" sau khi bật VPN ở tab VPN** (tới khi bấm Kiểm tra) — các tab sống song song, màn hình không nghe `YomiVpnService`. Sửa `app/lib/app/net_check_screen.dart`: `addListener` → `setState`. Đã xác nhận trên AVD Android 6 (`avd_android6/b02_check_tab_status.png`).
+10. **Windows: hộp thoại "flutter_secure_storage_windows_plugin.dll / url_launcher_windows_plugin.dll was not found"** — không phải lỗi gói: phiên Claude chạy trong gói MSIX của ứng dụng Claude nên `Setup.exe` chạy từ đó bị **ảo hoá** vào `…\Packages\Claude_…\LocalCache\Local\Yomi-VPN`; thư mục thật `%LOCALAPPDATA%\Yomi-VPN` chỉ còn bản cài dở từ trước. Bài học: kiểm cài đặt trong Windows Sandbox (mục C) hoặc chạy Setup từ Explorer.
+11. **Windows 11 có Smart App Control bật: `Setup.exe` bị chặn** ("An Application Control policy has blocked this file") — thấy trong Windows Sandbox (24H2 bật SAC mặc định); exe chưa ký số. Máy chủ dự án đã tắt SAC nên không gặp. Hướng xử lý về sau: ký số bằng chứng thư code-signing tin cậy (Authenticode); hiện ghi trong ghi chú phát hành là giới hạn đã biết.
 
 #### E. Công cụ và lệnh mới
 - `scripts/build/build_android.ps1 [-Only normal|a6]`, `scripts/build/build_all.ps1 [-Arm64]` (dựng tất cả + `SHA256SUMS.txt`), `scripts/build/build_windows.ps1 -Arch x64`.
