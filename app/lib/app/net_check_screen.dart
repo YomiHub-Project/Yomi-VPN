@@ -51,12 +51,18 @@ class _NetCheckScreenState extends State<NetCheckScreen> {
     final active = vpn.activeKinds();
     return Scaffold(
       appBar: AppBar(title: Text(tr('Kiểm tra kết nối'))),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: _busy ? null : _run,
-        icon: _busy
-            ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
-            : const Icon(Icons.play_arrow),
-        label: Text(tr('Kiểm tra')),
+      // With Liquid Glass the tab bar floats over the page (extendBody): the
+      // Scaffold places the FAB by keyboard insets only, so lift it by the
+      // bottom padding the bar leaves (0 when the bar is not floating).
+      floatingActionButton: Padding(
+        padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom),
+        child: FloatingActionButton.extended(
+          onPressed: _busy ? null : _run,
+          icon: _busy
+              ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
+              : const Icon(Icons.play_arrow),
+          label: Text(tr('Kiểm tra')),
+        ),
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(0, 8, 0, 96),
