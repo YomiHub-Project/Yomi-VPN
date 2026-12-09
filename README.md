@@ -25,8 +25,11 @@
   <a href="#ti%E1%BA%BFng-vi%E1%BB%87t-vi">Tiếng Việt</a> •
   <a href="#english-en">English</a> •
   <a href="https://github.com/YomiHub-Project/Yomi-VPN/releases/latest">Tải bản phát hành mới nhất</a> •
-  <a href="https://yomihub-project.github.io/Yomi-VPN/">Trang chủ</a> •
-  <a href="https://yomihub-project.github.io/Yomi-VPN/privacy.html">Quyền riêng tư</a>
+  <a href="https://yomihub-project.github.io/Yomi-Website/yomi-vpn/">Trang chủ</a> •
+  <a href="https://yomihub-project.github.io/Yomi-Website/yomi-vpn/download.html">Tải xuống</a> •
+  <a href="https://yomihub-project.github.io/Yomi-Website/yomi-vpn/guide.html">Hướng dẫn</a> •
+  <a href="https://yomihub-project.github.io/Yomi-Website/yomi-vpn/privacy.html">Quyền riêng tư</a> •
+  <a href="https://yomihub-project.github.io/Yomi-Website/yomi-vpn/en/">Website (English)</a>
 </p>
 
 ---
