@@ -22,8 +22,12 @@ Future<void> main() async {
   YomiVpnService.defaultWarpMode = WarpMode.device;
   await bootstrap();
   unawaited(YomiVpnService.instance.init());
-  if (Platform.isWindows) await _initWebView2();
   runApp(const ProviderScope(child: YomiVpnApp()));
+  // WebView2 is only needed by the Cloudflare solver: never hold the first
+  // frame for it (a hung WebView2 probe left a white window on Windows 11).
+  if (Platform.isWindows) {
+    unawaited(_initWebView2().timeout(const Duration(seconds: 20), onTimeout: () {}));
+  }
 }
 
 Future<void> _initWebView2() async {
