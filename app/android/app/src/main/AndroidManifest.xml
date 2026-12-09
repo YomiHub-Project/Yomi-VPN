@@ -1,6 +1,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <!-- Android 6 build (-P yv.a6=true, minSdk 23): these libraries declare minSdk 24 but the a6 recipe
+         ships API-23-safe copies (tor/tunnel yh23 AARs, patched embedding), same list idea as YomiHub. -->
+    <uses-sdk tools:overrideLibrary="org.torproject.jni, com.wireguard.android.tunnel, de.blinkt.openvpn, io.flutter.plugins.flutter_plugin_android_lifecycle, com.it_nomads.fluttersecurestorage, io.flutter.plugins.urllauncher, io.flutter.plugins.pathprovider, com.pichillilorenzo.flutter_inappwebview_android, dev.fluttercommunity.plus.packageinfo, dev.fluttercommunity.plus.device_info, com.mr.flutter.plugin.filepicker" />
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
