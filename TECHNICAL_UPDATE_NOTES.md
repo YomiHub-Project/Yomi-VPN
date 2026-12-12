@@ -50,6 +50,12 @@ Nhánh `dev-0.0.2` (từ `dev-0.0.1` `3e86cc7`), mã cuối `d7a63ba`. Claude đ
   - Chưa kiểm ở phiên này: WG-02 portable, WG-03 appxbundle, WG-08, WG-10, WG-13, WG-14, WG-20, WG-21 (co cửa sổ).
   - Lỗi giao diện nhỏ (để 0.0.3): **B6** Setup.exe hiện "VPN  DNS" (WinForms coi `&` là phím tắt — cần `&&` hoặc `UseMnemonic=false`); **B7** bật WARP lần đầu khi banner WebView2 xuất hiện → mục WARP thu lại, mục Tor mở ra (vị trí ExpansionTile bị lệch); **B8** thẻ trạng thái tab Kiểm tra ghi "tor" (mã dịch vụ) thay vì "Tor • Connected"; **B9** trình gỡ ghi "thư viện, lịch sử… trong Documents\Yomi-VPN" (chữ chép từ YomiHub).
 
+### Phát hành
+- Merge `dev-0.0.2` → `main` (`8cdf811`, giữ bản đồng bộ `source/` YomiHub 0.7.0 của `main`; README lấy bản 0.0.2). Mã `app/`, `lib/` trùng hoàn toàn `d7a63ba` (bản đã dựng).
+- Release `v0.0.2` tạo trên giao diện GitHub (phiên Claude cloud không được gọi API tạo Release — 403; đẩy tag qua git bị proxy ngắt → tag do Release tạo từ `main`). 13 tệp từ `Output\release_v0.0.2\`; digest GitHub khớp `SHA256SUMS.txt` (chỉ tệp 0.0.2). Ghi chú: `audit\audit-0.0.2\RELEASE_NOTES_v0.0.2.md`.
+- `Output\`: chỉ còn tệp 0.0.2; 0.0.1 + `.old-*` chuyển sang `Output\_old_20261213\` (560 MB, khôi phục bằng cách chuyển ngược lại).
+- Windows ARM64: chờ đóng gói trên máy dự án (REQ_008, cần VC++ ARM64 CRT từ Visual Studio) rồi bổ sung `windows-arm64-Setup.exe` + `-portable.zip` vào Release.
+
 ### Để 0.0.3+
 TUN Windows (wintun), Xray toàn thiết bị Android, MASQUE, AmneziaWG/wstunnel, DoT/DoQ; ký mã Windows (Smart App Control); chuyển Kotlin Gradle Plugin sang Built-in Kotlin (cảnh báo Flutter).
 
