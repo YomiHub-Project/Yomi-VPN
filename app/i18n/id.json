@@ -20,5 +20,20 @@
   "Đã có phiên bản mới {p0}": "Versi baru {p0} tersedia",
   "Đã tải xong, đang mở trình cài đặt…": "Selesai diunduh, membuka penginstal…",
   "Đường đi của ứng dụng": "Rute aplikasi",
-  "Địa chỉ IP hiện tại": "Alamat IP saat ini"
+  "Địa chỉ IP hiện tại": "Alamat IP saat ini",
+  "Tự tải và cài bản mới": "Unduh dan pasang versi baru secara otomatis",
+  "Tải về, kiểm tra SHA-256 rồi mở trình cài đặt ngay khi có bản mới": "Unduh, verifikasi SHA-256, dan buka penginstal segera setelah versi baru tersedia",
+  "Máy đang chậm: Yomi-VPN tạm giảm độ mờ để giao diện mượt hơn.": "Perangkat ini lambat: Yomi-VPN sementara menurunkan blur agar antarmuka tetap lancar.",
+  "Cài đặt ngay": "Pasang sekarang",
+  "Đo tốc độ": "Uji kecepatan",
+  "Đang đo độ trễ…": "Mengukur latensi…",
+  "Đang đo tải xuống…": "Mengukur unduhan…",
+  "Đang đo tải lên…": "Mengukur unggahan…",
+  "Đo qua đường đi của ứng dụng (speed.cloudflare.com)": "Diukur melalui rute aplikasi (speed.cloudflare.com)",
+  "Không đo được tốc độ: {p0}": "Uji kecepatan gagal: {p0}",
+  "Bắt đầu": "Mulai",
+  "Độ trễ": "Latensi",
+  "Tải xuống": "Unduhan",
+  "Tải lên": "Unggahan",
+  "Đo độ trễ từ máy bạn (TCP)": "Ukur latensi dari perangkat ini (TCP)"
 }

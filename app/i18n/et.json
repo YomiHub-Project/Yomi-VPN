@@ -22,5 +22,20 @@
   "Đường đi của ứng dụng": "Rakenduse marsruut",
   "Địa chỉ IP hiện tại": "Praegune IP-aadress",
   "Khi nhà mạng chặn một trang (lỗi TLS/DNS), tiện ích tự thử lại qua Tor – kể cả tiện ích ngoài Phạm vi VPN": "Kui teenusepakkuja blokeerib saidi (TLS/DNS-i viga), proovib laiendus uuesti Tori kaudu – ka VPN-i ulatusest väljas olevad laiendused",
-  "Tự chuyển qua Tor khi trang bị chặn": "Lülitu saidi blokeerimisel automaatselt Torile"
+  "Tự chuyển qua Tor khi trang bị chặn": "Lülitu saidi blokeerimisel automaatselt Torile",
+  "Tự tải và cài bản mới": "Laadi uued versioonid alla ja paigalda automaatselt",
+  "Tải về, kiểm tra SHA-256 rồi mở trình cài đặt ngay khi có bản mới": "Laadi alla, kontrolli SHA-256 ja ava paigaldaja kohe, kui uus versioon ilmub",
+  "Máy đang chậm: Yomi-VPN tạm giảm độ mờ để giao diện mượt hơn.": "Seade on aeglane: Yomi-VPN vähendas ajutiselt hägusust, et kasutajaliides püsiks sujuv.",
+  "Cài đặt ngay": "Paigalda kohe",
+  "Đo tốc độ": "Kiirustest",
+  "Đang đo độ trễ…": "Latentsuse mõõtmine…",
+  "Đang đo tải xuống…": "Allalaadimise mõõtmine…",
+  "Đang đo tải lên…": "Üleslaadimise mõõtmine…",
+  "Đo qua đường đi của ứng dụng (speed.cloudflare.com)": "Mõõdetud rakenduse marsruudi kaudu (speed.cloudflare.com)",
+  "Không đo được tốc độ: {p0}": "Kiirustest ebaõnnestus: {p0}",
+  "Bắt đầu": "Alusta",
+  "Độ trễ": "Latentsus",
+  "Tải xuống": "Allalaadimine",
+  "Tải lên": "Üleslaadimine",
+  "Đo độ trễ từ máy bạn (TCP)": "Mõõda latentsust sellest seadmest (TCP)"
 }

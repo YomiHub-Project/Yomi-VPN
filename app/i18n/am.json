@@ -22,5 +22,20 @@
   "Đường đi của ứng dụng": "የመተግበሪያ መስመር",
   "Địa chỉ IP hiện tại": "የአሁኑ የአይፒ አድራሻ",
   "Khi nhà mạng chặn một trang (lỗi TLS/DNS), tiện ích tự thử lại qua Tor – kể cả tiện ích ngoài Phạm vi VPN": "አይኤስፒ ጣቢያን ሲያግድ (የTLS/DNS ስህተት) ቅጥያው በTor በኩል እንደገና ይሞክራል – ከVPN ወሰን ውጭ ያሉ ቅጥያዎችንም ጨምሮ",
-  "Tự chuyển qua Tor khi trang bị chặn": "ጣቢያ ሲታገድ በራስ-ሰር ወደ Tor ቀይር"
+  "Tự chuyển qua Tor khi trang bị chặn": "ጣቢያ ሲታገድ በራስ-ሰር ወደ Tor ቀይር",
+  "Tự tải và cài bản mới": "አዳዲስ ስሪቶችን በራስ-ሰር አውርድና ጫን",
+  "Tải về, kiểm tra SHA-256 rồi mở trình cài đặt ngay khi có bản mới": "አዲስ ስሪት እንደወጣ አውርድ፣ SHA-256 አረጋግጥና ጫኚውን ክፈት",
+  "Máy đang chậm: Yomi-VPN tạm giảm độ mờ để giao diện mượt hơn.": "ይህ መሣሪያ ዘገምተኛ ነው፡ Yomi-VPN የUI ፍሰቱን ለማስቀጠል ብዥታውን ለጊዜው ቀንሷል።",
+  "Cài đặt ngay": "አሁን ጫን",
+  "Đo tốc độ": "የፍጥነት ሙከራ",
+  "Đang đo độ trễ…": "መዘግየትን በመለካት ላይ…",
+  "Đang đo tải xuống…": "ማውረድን በመለካት ላይ…",
+  "Đang đo tải lên…": "መስቀልን በመለካት ላይ…",
+  "Đo qua đường đi của ứng dụng (speed.cloudflare.com)": "በመተግበሪያው መስመር ተለክቷል (speed.cloudflare.com)",
+  "Không đo được tốc độ: {p0}": "የፍጥነት ሙከራ አልተሳካም፦ {p0}",
+  "Bắt đầu": "ጀምር",
+  "Độ trễ": "መዘግየት",
+  "Tải xuống": "ማውረድ",
+  "Tải lên": "መስቀል",
+  "Đo độ trễ từ máy bạn (TCP)": "ከዚህ መሣሪያ መዘግየትን ይለኩ (TCP)"
 }

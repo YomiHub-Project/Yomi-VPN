@@ -20,5 +20,20 @@
   "Đã có phiên bản mới {p0}": "New version {p0} available",
   "Đã tải xong, đang mở trình cài đặt…": "Downloaded, opening the installer…",
   "Đường đi của ứng dụng": "App route",
-  "Địa chỉ IP hiện tại": "Current IP address"
+  "Địa chỉ IP hiện tại": "Current IP address",
+  "Tự tải và cài bản mới": "Download and install new versions automatically",
+  "Tải về, kiểm tra SHA-256 rồi mở trình cài đặt ngay khi có bản mới": "Download, verify SHA-256 and open the installer as soon as a new version is out",
+  "Máy đang chậm: Yomi-VPN tạm giảm độ mờ để giao diện mượt hơn.": "This device is slow: Yomi-VPN lowered the blur for now to keep the UI smooth.",
+  "Cài đặt ngay": "Install now",
+  "Đo tốc độ": "Speed test",
+  "Đang đo độ trễ…": "Measuring latency…",
+  "Đang đo tải xuống…": "Measuring download…",
+  "Đang đo tải lên…": "Measuring upload…",
+  "Đo qua đường đi của ứng dụng (speed.cloudflare.com)": "Measured through the app route (speed.cloudflare.com)",
+  "Không đo được tốc độ: {p0}": "Speed test failed: {p0}",
+  "Bắt đầu": "Start",
+  "Độ trễ": "Latency",
+  "Tải xuống": "Download",
+  "Tải lên": "Upload",
+  "Đo độ trễ từ máy bạn (TCP)": "Measure latency from this device (TCP)"
 }

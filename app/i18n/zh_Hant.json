@@ -22,5 +22,20 @@
   "Đường đi của ứng dụng": "應用程式路由",
   "Địa chỉ IP hiện tại": "目前 IP 位址",
   "Khi nhà mạng chặn một trang (lỗi TLS/DNS), tiện ích tự thử lại qua Tor – kể cả tiện ích ngoài Phạm vi VPN": "當電信業者封鎖網站（TLS/DNS 錯誤）時，擴充功能會自動透過 Tor 重試——包括 VPN 範圍以外的擴充功能",
-  "Tự chuyển qua Tor khi trang bị chặn": "網站遭封鎖時自動切換至 Tor"
+  "Tự chuyển qua Tor khi trang bị chặn": "網站遭封鎖時自動切換至 Tor",
+  "Tự tải và cài bản mới": "自動下載並安裝新版本",
+  "Tải về, kiểm tra SHA-256 rồi mở trình cài đặt ngay khi có bản mới": "新版本推出後立即下載、驗證 SHA-256 並開啟安裝程式",
+  "Máy đang chậm: Yomi-VPN tạm giảm độ mờ để giao diện mượt hơn.": "此裝置較慢：Yomi-VPN 已暫時降低模糊效果以維持介面流暢。",
+  "Cài đặt ngay": "立即安裝",
+  "Đo tốc độ": "速度測試",
+  "Đang đo độ trễ…": "正在測量延遲…",
+  "Đang đo tải xuống…": "正在測量下載…",
+  "Đang đo tải lên…": "正在測量上傳…",
+  "Đo qua đường đi của ứng dụng (speed.cloudflare.com)": "透過應用程式路由測量 (speed.cloudflare.com)",
+  "Không đo được tốc độ: {p0}": "速度測試失敗：{p0}",
+  "Bắt đầu": "開始",
+  "Độ trễ": "延遲",
+  "Tải xuống": "下載",
+  "Tải lên": "上傳",
+  "Đo độ trễ từ máy bạn (TCP)": "從此裝置測量延遲 (TCP)"
 }

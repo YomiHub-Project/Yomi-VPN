@@ -22,5 +22,20 @@
   "Đường đi của ứng dụng": "נתיב האפליקציה",
   "Địa chỉ IP hiện tại": "כתובת ה-IP הנוכחית",
   "Khi nhà mạng chặn một trang (lỗi TLS/DNS), tiện ích tự thử lại qua Tor – kể cả tiện ích ngoài Phạm vi VPN": "כשספק האינטרנט חוסם אתר (שגיאת TLS/DNS), התוסף מנסה שוב דרך Tor – כולל תוספים מחוץ להיקף ה-VPN",
-  "Tự chuyển qua Tor khi trang bị chặn": "מעבר אוטומטי ל-Tor כשאתר חסום"
+  "Tự chuyển qua Tor khi trang bị chặn": "מעבר אוטומטי ל-Tor כשאתר חסום",
+  "Tự tải và cài bản mới": "הורד והתקן גרסאות חדשות באופן אוטומטי",
+  "Tải về, kiểm tra SHA-256 rồi mở trình cài đặt ngay khi có bản mới": "הורד, אמת SHA-256 ופתח את תוכנית ההתקנה מיד כשיוצאת גרסה חדשה",
+  "Máy đang chậm: Yomi-VPN tạm giảm độ mờ để giao diện mượt hơn.": "המכשיר איטי: Yomi-VPN הפחיתה זמנית את הטשטוש כדי לשמור על ממשק חלק.",
+  "Cài đặt ngay": "התקן עכשיו",
+  "Đo tốc độ": "בדיקת מהירות",
+  "Đang đo độ trễ…": "מודד השהיה…",
+  "Đang đo tải xuống…": "מודד הורדה…",
+  "Đang đo tải lên…": "מודד העלאה…",
+  "Đo qua đường đi của ứng dụng (speed.cloudflare.com)": "נמדד דרך נתיב האפליקציה (speed.cloudflare.com)",
+  "Không đo được tốc độ: {p0}": "בדיקת המהירות נכשלה: {p0}",
+  "Bắt đầu": "התחל",
+  "Độ trễ": "השהיה",
+  "Tải xuống": "הורדה",
+  "Tải lên": "העלאה",
+  "Đo độ trễ từ máy bạn (TCP)": "מדידת השהיה מהמכשיר הזה (TCP)"
 }

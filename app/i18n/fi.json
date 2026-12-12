@@ -22,5 +22,20 @@
   "Đường đi của ứng dụng": "Sovelluksen reitti",
   "Địa chỉ IP hiện tại": "Nykyinen IP-osoite",
   "Khi nhà mạng chặn một trang (lỗi TLS/DNS), tiện ích tự thử lại qua Tor – kể cả tiện ích ngoài Phạm vi VPN": "Kun operaattori estää sivuston (TLS/DNS-virhe), laajennus yrittää uudelleen Torin kautta – myös VPN-alueen ulkopuoliset laajennukset",
-  "Tự chuyển qua Tor khi trang bị chặn": "Vaihda automaattisesti Toriin, kun sivusto on estetty"
+  "Tự chuyển qua Tor khi trang bị chặn": "Vaihda automaattisesti Toriin, kun sivusto on estetty",
+  "Tự tải và cài bản mới": "Lataa ja asenna uudet versiot automaattisesti",
+  "Tải về, kiểm tra SHA-256 rồi mở trình cài đặt ngay khi có bản mới": "Lataa, tarkista SHA-256 ja avaa asennusohjelma heti, kun uusi versio julkaistaan",
+  "Máy đang chậm: Yomi-VPN tạm giảm độ mờ để giao diện mượt hơn.": "Laite on hidas: Yomi-VPN vähensi sumennusta tilapäisesti, jotta käyttöliittymä pysyy sulavana.",
+  "Cài đặt ngay": "Asenna nyt",
+  "Đo tốc độ": "Nopeustesti",
+  "Đang đo độ trễ…": "Mitataan viivettä…",
+  "Đang đo tải xuống…": "Mitataan latausnopeutta…",
+  "Đang đo tải lên…": "Mitataan lähetysnopeutta…",
+  "Đo qua đường đi của ứng dụng (speed.cloudflare.com)": "Mitattu sovelluksen reitin kautta (speed.cloudflare.com)",
+  "Không đo được tốc độ: {p0}": "Nopeustesti epäonnistui: {p0}",
+  "Bắt đầu": "Aloita",
+  "Độ trễ": "Viive",
+  "Tải xuống": "Lataus",
+  "Tải lên": "Lähetys",
+  "Đo độ trễ từ máy bạn (TCP)": "Mittaa viive tältä laitteelta (TCP)"
 }

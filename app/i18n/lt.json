@@ -22,5 +22,20 @@
   "Đường đi của ứng dụng": "Programos maršrutas",
   "Địa chỉ IP hiện tại": "Dabartinis IP adresas",
   "Khi nhà mạng chặn một trang (lỗi TLS/DNS), tiện ích tự thử lại qua Tor – kể cả tiện ích ngoài Phạm vi VPN": "Kai interneto tiekėjas užblokuoja svetainę (TLS/DNS klaida), plėtinys bando dar kartą per Tor – taip pat ir plėtiniai, esantys už VPN srities ribų",
-  "Tự chuyển qua Tor khi trang bị chặn": "Automatiškai perjungti į Tor, kai svetainė užblokuota"
+  "Tự chuyển qua Tor khi trang bị chặn": "Automatiškai perjungti į Tor, kai svetainė užblokuota",
+  "Tự tải và cài bản mới": "Automatiškai atsisiųsti ir įdiegti naujas versijas",
+  "Tải về, kiểm tra SHA-256 rồi mở trình cài đặt ngay khi có bản mới": "Atsisiųsti, patikrinti SHA-256 ir atverti diegimo programą vos pasirodžius naujai versijai",
+  "Máy đang chậm: Yomi-VPN tạm giảm độ mờ để giao diện mượt hơn.": "Įrenginys lėtas: „Yomi-VPN“ laikinai sumažino suliejimą, kad sąsaja išliktų sklandi.",
+  "Cài đặt ngay": "Įdiegti dabar",
+  "Đo tốc độ": "Greičio testas",
+  "Đang đo độ trễ…": "Matuojama delsa…",
+  "Đang đo tải xuống…": "Matuojamas atsisiuntimas…",
+  "Đang đo tải lên…": "Matuojamas išsiuntimas…",
+  "Đo qua đường đi của ứng dụng (speed.cloudflare.com)": "Matuojama per programos maršrutą (speed.cloudflare.com)",
+  "Không đo được tốc độ: {p0}": "Greičio testas nepavyko: {p0}",
+  "Bắt đầu": "Pradėti",
+  "Độ trễ": "Delsa",
+  "Tải xuống": "Atsisiuntimas",
+  "Tải lên": "Išsiuntimas",
+  "Đo độ trễ từ máy bạn (TCP)": "Matuoti delsą iš šio įrenginio (TCP)"
 }

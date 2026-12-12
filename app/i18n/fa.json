@@ -22,5 +22,20 @@
   "Đường đi của ứng dụng": "مسیر برنامه",
   "Địa chỉ IP hiện tại": "نشانی IP فعلی",
   "Khi nhà mạng chặn một trang (lỗi TLS/DNS), tiện ích tự thử lại qua Tor – kể cả tiện ích ngoài Phạm vi VPN": "وقتی اپراتور سایتی را مسدود می‌کند (خطای TLS/DNS)، افزونه از طریق Tor دوباره تلاش می‌کند – حتی افزونه‌های خارج از محدوده VPN",
-  "Tự chuyển qua Tor khi trang bị chặn": "در صورت مسدود شدن سایت، خودکار به Tor تغییر کن"
+  "Tự chuyển qua Tor khi trang bị chặn": "در صورت مسدود شدن سایت، خودکار به Tor تغییر کن",
+  "Tự tải và cài bản mới": "بارگیری و نصب خودکار نسخه‌های جدید",
+  "Tải về, kiểm tra SHA-256 rồi mở trình cài đặt ngay khi có bản mới": "به محض انتشار نسخه جدید، بارگیری، بررسی SHA-256 و باز کردن نصب‌کننده انجام شود",
+  "Máy đang chậm: Yomi-VPN tạm giảm độ mờ để giao diện mượt hơn.": "دستگاه کند است: Yomi-VPN برای روان ماندن رابط کاربری، محوشدگی را موقتاً کاهش داد.",
+  "Cài đặt ngay": "اکنون نصب کن",
+  "Đo tốc độ": "آزمایش سرعت",
+  "Đang đo độ trễ…": "در حال سنجش تأخیر…",
+  "Đang đo tải xuống…": "در حال سنجش بارگیری…",
+  "Đang đo tải lên…": "در حال سنجش بارگذاری…",
+  "Đo qua đường đi của ứng dụng (speed.cloudflare.com)": "اندازه‌گیری شده از مسیر برنامه (speed.cloudflare.com)",
+  "Không đo được tốc độ: {p0}": "آزمایش سرعت ناموفق بود: {p0}",
+  "Bắt đầu": "شروع",
+  "Độ trễ": "تأخیر",
+  "Tải xuống": "بارگیری",
+  "Tải lên": "بارگذاری",
+  "Đo độ trễ từ máy bạn (TCP)": "اندازه‌گیری تأخیر از این دستگاه (TCP)"
 }

@@ -22,5 +22,20 @@
   "Đường đi của ứng dụng": "Trasa aplikacji",
   "Địa chỉ IP hiện tại": "Aktualny adres IP",
   "Khi nhà mạng chặn một trang (lỗi TLS/DNS), tiện ích tự thử lại qua Tor – kể cả tiện ích ngoài Phạm vi VPN": "Gdy dostawca internetu blokuje stronę (błąd TLS/DNS), rozszerzenie ponawia próbę przez Tor – także rozszerzenia spoza zakresu VPN",
-  "Tự chuyển qua Tor khi trang bị chặn": "Automatycznie przełącz na Tor, gdy strona jest zablokowana"
+  "Tự chuyển qua Tor khi trang bị chặn": "Automatycznie przełącz na Tor, gdy strona jest zablokowana",
+  "Tự tải và cài bản mới": "Automatycznie pobieraj i instaluj nowe wersje",
+  "Tải về, kiểm tra SHA-256 rồi mở trình cài đặt ngay khi có bản mới": "Pobierz, zweryfikuj SHA-256 i otwórz instalator, gdy tylko pojawi się nowa wersja",
+  "Máy đang chậm: Yomi-VPN tạm giảm độ mờ để giao diện mượt hơn.": "To urządzenie działa wolno: Yomi-VPN tymczasowo zmniejszył rozmycie, aby zachować płynność interfejsu.",
+  "Cài đặt ngay": "Zainstaluj teraz",
+  "Đo tốc độ": "Test prędkości",
+  "Đang đo độ trễ…": "Mierzenie opóźnienia…",
+  "Đang đo tải xuống…": "Mierzenie pobierania…",
+  "Đang đo tải lên…": "Mierzenie wysyłania…",
+  "Đo qua đường đi của ứng dụng (speed.cloudflare.com)": "Zmierzono przez trasę aplikacji (speed.cloudflare.com)",
+  "Không đo được tốc độ: {p0}": "Test prędkości nie powiódł się: {p0}",
+  "Bắt đầu": "Rozpocznij",
+  "Độ trễ": "Opóźnienie",
+  "Tải xuống": "Pobieranie",
+  "Tải lên": "Wysyłanie",
+  "Đo độ trễ từ máy bạn (TCP)": "Zmierz opóźnienie z tego urządzenia (TCP)"
 }

@@ -22,5 +22,20 @@
   "Đường đi của ứng dụng": "Appens väg",
   "Địa chỉ IP hiện tại": "Aktuell IP-adress",
   "Khi nhà mạng chặn một trang (lỗi TLS/DNS), tiện ích tự thử lại qua Tor – kể cả tiện ích ngoài Phạm vi VPN": "När internetleverantören blockerar en webbplats (TLS/DNS-fel) försöker tillägget igen via Tor – även tillägg utanför VPN-omfånget",
-  "Tự chuyển qua Tor khi trang bị chặn": "Växla automatiskt till Tor när en webbplats blockeras"
+  "Tự chuyển qua Tor khi trang bị chặn": "Växla automatiskt till Tor när en webbplats blockeras",
+  "Tự tải và cài bản mới": "Hämta och installera nya versioner automatiskt",
+  "Tải về, kiểm tra SHA-256 rồi mở trình cài đặt ngay khi có bản mới": "Hämta, verifiera SHA-256 och öppna installationsprogrammet så snart en ny version släpps",
+  "Máy đang chậm: Yomi-VPN tạm giảm độ mờ để giao diện mượt hơn.": "Enheten är långsam: Yomi-VPN sänkte oskärpan tillfälligt för att hålla gränssnittet följsamt.",
+  "Cài đặt ngay": "Installera nu",
+  "Đo tốc độ": "Hastighetstest",
+  "Đang đo độ trễ…": "Mäter fördröjning…",
+  "Đang đo tải xuống…": "Mäter hämtning…",
+  "Đang đo tải lên…": "Mäter sändning…",
+  "Đo qua đường đi của ứng dụng (speed.cloudflare.com)": "Mätt via appens rutt (speed.cloudflare.com)",
+  "Không đo được tốc độ: {p0}": "Hastighetstestet misslyckades: {p0}",
+  "Bắt đầu": "Starta",
+  "Độ trễ": "Fördröjning",
+  "Tải xuống": "Hämtning",
+  "Tải lên": "Sändning",
+  "Đo độ trễ từ máy bạn (TCP)": "Mät latens från den här enheten (TCP)"
 }

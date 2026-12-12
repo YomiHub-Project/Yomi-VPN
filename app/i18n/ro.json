@@ -22,5 +22,20 @@
   "Đường đi của ứng dụng": "Ruta aplicației",
   "Địa chỉ IP hiện tại": "Adresa IP curentă",
   "Khi nhà mạng chặn một trang (lỗi TLS/DNS), tiện ích tự thử lại qua Tor – kể cả tiện ích ngoài Phạm vi VPN": "Când furnizorul de internet blochează un site (eroare TLS/DNS), extensia reîncearcă prin Tor – inclusiv extensiile din afara domeniului VPN",
-  "Tự chuyển qua Tor khi trang bị chặn": "Comută automat la Tor când un site este blocat"
+  "Tự chuyển qua Tor khi trang bị chặn": "Comută automat la Tor când un site este blocat",
+  "Tự tải và cài bản mới": "Descarcă și instalează automat versiunile noi",
+  "Tải về, kiểm tra SHA-256 rồi mở trình cài đặt ngay khi có bản mới": "Descarcă, verifică SHA-256 și deschide programul de instalare imediat ce apare o versiune nouă",
+  "Máy đang chậm: Yomi-VPN tạm giảm độ mờ để giao diện mượt hơn.": "Acest dispozitiv este lent: Yomi-VPN a redus temporar estomparea pentru a menține interfața fluentă.",
+  "Cài đặt ngay": "Instalează acum",
+  "Đo tốc độ": "Test de viteză",
+  "Đang đo độ trễ…": "Se măsoară latența…",
+  "Đang đo tải xuống…": "Se măsoară descărcarea…",
+  "Đang đo tải lên…": "Se măsoară încărcarea…",
+  "Đo qua đường đi của ứng dụng (speed.cloudflare.com)": "Măsurat prin ruta aplicației (speed.cloudflare.com)",
+  "Không đo được tốc độ: {p0}": "Testul de viteză a eșuat: {p0}",
+  "Bắt đầu": "Începe",
+  "Độ trễ": "Latență",
+  "Tải xuống": "Descărcare",
+  "Tải lên": "Încărcare",
+  "Đo độ trễ từ máy bạn (TCP)": "Măsoară latența de pe acest dispozitiv (TCP)"
 }

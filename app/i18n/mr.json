@@ -22,5 +22,20 @@
   "Đường đi của ứng dụng": "अ‍ॅपचा मार्ग",
   "Địa chỉ IP hiện tại": "सध्याचा IP पत्ता",
   "Khi nhà mạng chặn một trang (lỗi TLS/DNS), tiện ích tự thử lại qua Tor – kể cả tiện ích ngoài Phạm vi VPN": "इंटरनेट सेवा पुरवठादाराने साइट ब्लॉक केल्यास (TLS/DNS त्रुटी), एक्स्टेंशन Tor द्वारे पुन्हा प्रयत्न करते – VPN कक्षेबाहेरील एक्स्टेंशनसह",
-  "Tự chuyển qua Tor khi trang bị chặn": "साइट ब्लॉक झाल्यावर आपोआप Tor वर स्विच करा"
+  "Tự chuyển qua Tor khi trang bị chặn": "साइट ब्लॉक झाल्यावर आपोआप Tor वर स्विच करा",
+  "Tự tải và cài bản mới": "नवीन आवृत्त्या आपोआप डाउनलोड आणि इंस्टॉल करा",
+  "Tải về, kiểm tra SHA-256 rồi mở trình cài đặt ngay khi có bản mới": "नवीन आवृत्ती येताच डाउनलोड करा, SHA-256 तपासा आणि इंस्टॉलर उघडा",
+  "Máy đang chậm: Yomi-VPN tạm giảm độ mờ để giao diện mượt hơn.": "हे डिव्हाइस संथ आहे: UI सुरळीत ठेवण्यासाठी Yomi-VPN ने सध्यापुरते ब्लर कमी केले आहे.",
+  "Cài đặt ngay": "आत्ता इंस्टॉल करा",
+  "Đo tốc độ": "स्पीड टेस्ट",
+  "Đang đo độ trễ…": "लेटन्सी मोजत आहे…",
+  "Đang đo tải xuống…": "डाउनलोड मोजत आहे…",
+  "Đang đo tải lên…": "अपलोड मोजत आहे…",
+  "Đo qua đường đi của ứng dụng (speed.cloudflare.com)": "ॲपच्या मार्गाद्वारे मोजले (speed.cloudflare.com)",
+  "Không đo được tốc độ: {p0}": "स्पीड टेस्ट अयशस्वी: {p0}",
+  "Bắt đầu": "सुरू करा",
+  "Độ trễ": "लेटन्सी",
+  "Tải xuống": "डाउनलोड",
+  "Tải lên": "अपलोड",
+  "Đo độ trễ từ máy bạn (TCP)": "या डिव्हाइसवरून लेटन्सी मोजा (TCP)"
 }

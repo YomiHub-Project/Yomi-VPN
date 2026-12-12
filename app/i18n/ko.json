@@ -20,5 +20,20 @@
   "Đã có phiên bản mới {p0}": "새 버전 {p0} 사용 가능",
   "Đã tải xong, đang mở trình cài đặt…": "다운로드 완료, 설치 프로그램을 여는 중…",
   "Đường đi của ứng dụng": "앱 경로",
-  "Địa chỉ IP hiện tại": "현재 IP 주소"
+  "Địa chỉ IP hiện tại": "현재 IP 주소",
+  "Tự tải và cài bản mới": "새 버전 자동으로 다운로드 및 설치",
+  "Tải về, kiểm tra SHA-256 rồi mở trình cài đặt ngay khi có bản mới": "새 버전이 출시되면 바로 다운로드하고 SHA-256을 확인한 뒤 설치 프로그램을 엽니다",
+  "Máy đang chậm: Yomi-VPN tạm giảm độ mờ để giao diện mượt hơn.": "기기가 느립니다: UI를 부드럽게 유지하기 위해 Yomi-VPN이 일시적으로 흐림 효과를 낮췄습니다.",
+  "Cài đặt ngay": "지금 설치",
+  "Đo tốc độ": "속도 측정",
+  "Đang đo độ trễ…": "지연 시간 측정 중…",
+  "Đang đo tải xuống…": "다운로드 측정 중…",
+  "Đang đo tải lên…": "업로드 측정 중…",
+  "Đo qua đường đi của ứng dụng (speed.cloudflare.com)": "앱 경로를 통해 측정됨 (speed.cloudflare.com)",
+  "Không đo được tốc độ: {p0}": "속도 측정 실패: {p0}",
+  "Bắt đầu": "시작",
+  "Độ trễ": "지연 시간",
+  "Tải xuống": "다운로드",
+  "Tải lên": "업로드",
+  "Đo độ trễ từ máy bạn (TCP)": "이 기기에서 지연 시간 측정 (TCP)"
 }

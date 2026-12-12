@@ -22,5 +22,20 @@
   "Đường đi của ứng dụng": "Rruga e aplikacionit",
   "Địa chỉ IP hiện tại": "Adresa IP aktuale",
   "Khi nhà mạng chặn một trang (lỗi TLS/DNS), tiện ích tự thử lại qua Tor – kể cả tiện ích ngoài Phạm vi VPN": "Kur ofruesi i internetit bllokon një faqe (gabim TLS/DNS), zgjerimi provon sërish përmes Tor – përfshirë zgjerimet jashtë fushëveprimit të VPN-së",
-  "Tự chuyển qua Tor khi trang bị chặn": "Kalo automatikisht te Tor kur një faqe bllokohet"
+  "Tự chuyển qua Tor khi trang bị chặn": "Kalo automatikisht te Tor kur një faqe bllokohet",
+  "Tự tải và cài bản mới": "Shkarko dhe instalo automatikisht versionet e reja",
+  "Tải về, kiểm tra SHA-256 rồi mở trình cài đặt ngay khi có bản mới": "Shkarko, verifiko SHA-256 dhe hap instaluesin sapo të dalë një version i ri",
+  "Máy đang chậm: Yomi-VPN tạm giảm độ mờ để giao diện mượt hơn.": "Kjo pajisje është e ngadaltë: Yomi-VPN uli përkohësisht turbullimin për ta mbajtur ndërfaqen të rrjedhshme.",
+  "Cài đặt ngay": "Instalo tani",
+  "Đo tốc độ": "Testi i shpejtësisë",
+  "Đang đo độ trễ…": "Duke matur vonesën…",
+  "Đang đo tải xuống…": "Duke matur shkarkimin…",
+  "Đang đo tải lên…": "Duke matur ngarkimin…",
+  "Đo qua đường đi của ứng dụng (speed.cloudflare.com)": "Matur përmes rrugës së aplikacionit (speed.cloudflare.com)",
+  "Không đo được tốc độ: {p0}": "Testi i shpejtësisë dështoi: {p0}",
+  "Bắt đầu": "Fillo",
+  "Độ trễ": "Vonesa",
+  "Tải xuống": "Shkarkimi",
+  "Tải lên": "Ngarkimi",
+  "Đo độ trễ từ máy bạn (TCP)": "Mat vonesën nga kjo pajisje (TCP)"
 }
