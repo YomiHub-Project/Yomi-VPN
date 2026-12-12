@@ -48,12 +48,9 @@ foreach ($arch in 'x64', 'arm64') {
     if (Test-Path $layout) { Remove-Item $layout -Recurse -Force }
     robocopy $rel $layout /MIR /NFL /NDL /NJH /NJS /NP | Out-Null
     New-Item -ItemType Directory -Force "$layout\Assets" | Out-Null
-    $icon = "$repo\assets\icon\Yomi-VPN_512.png"
-    Save-Icon $icon "$layout\Assets\StoreLogo.png" 50 50
-    Save-Icon $icon "$layout\Assets\Square150x150Logo.png" 150 150
-    Save-Icon $icon "$layout\Assets\Square44x44Logo.png" 44 44
-    Save-Icon $icon "$layout\Assets\Wide310x150Logo.png" 310 150
-    Save-Icon $icon "$layout\Assets\SplashScreen.png" 620 300
+    # 0.0.2: tile images made by scripts/dev/make_icons.py with the sizes of the
+    # logo sheet (44, 50, 71, 150, 310, Wide 310x150 and Splash 620x300 on #0E1428)
+    Copy-Item "$repo\assets\icon\appx\*.png" "$layout\Assets\" -Force
     $desc = 'Yomi-VPN - Free, open-source VPN &amp; DNS (Tor, WARP, OpenVPN, WireGuard, Xray, DoH)'
     @"
 <?xml version="1.0" encoding="utf-8"?>
@@ -77,8 +74,8 @@ foreach ($arch in 'x64', 'arm64') {
     <Application Id="App" Executable="Yomi-VPN.exe" EntryPoint="Windows.FullTrustApplication">
       <uap:VisualElements DisplayName="Yomi-VPN" Description="$desc" BackgroundColor="transparent"
         Square150x150Logo="Assets\Square150x150Logo.png" Square44x44Logo="Assets\Square44x44Logo.png">
-        <uap:DefaultTile Wide310x150Logo="Assets\Wide310x150Logo.png" />
-        <uap:SplashScreen Image="Assets\SplashScreen.png" />
+        <uap:DefaultTile Wide310x150Logo="Assets\Wide310x150Logo.png" Square71x71Logo="Assets\Square71x71Logo.png" Square310x310Logo="Assets\Square310x310Logo.png" />
+        <uap:SplashScreen Image="Assets\SplashScreen.png" BackgroundColor="#0E1428" />
       </uap:VisualElements>
     </Application>
   </Applications>

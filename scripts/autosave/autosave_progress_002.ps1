@@ -13,7 +13,7 @@ $log = Join-Path $work 'logs\autosave_002.txt'
 New-Item -ItemType Directory -Force (Split-Path $log) | Out-Null
 function L($m){ Add-Content $log ("{0:dd/MM HH:mm:ss} {1}" -f (Get-Date), $m) -Encoding UTF8 }
 $paths = @('TECHNICAL_UPDATE_NOTES.md','README.md','AGENTS.md','CLAUDE.md','.gitignore','A.I Brain - Second Brain',
-           'app','lib','test','data','scripts','docs','tests','assets','source','manifest.json','pubspec.yaml','CHANGELOG.md','SOURCE_MAP.md')
+           'app','lib','test','data','scripts','docs','tests','assets','source','manifest.json','pubspec.yaml','CHANGELOG.md','SOURCE_MAP.md','.github','.gitattributes')
 $agentDirs = @('audit\audit-0.0.2\antigravity','audit\audit-0.0.2\coordination','audit\audit-0.0.2\notes')
 $snapRoot = Join-Path $work 'audit\audit-0.0.2\backup\autosave'
 New-Item -ItemType Directory -Force $snapRoot | Out-Null

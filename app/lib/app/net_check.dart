@@ -21,7 +21,9 @@ class NetCheckResult {
 class NetCheck {
   NetCheck._();
 
-  static HttpClient _client() {
+  /// HttpClient that follows the app route (in-app proxy when Tor / Xray / a
+  /// custom proxy is on). Also used by the speed test (0.0.2).
+  static HttpClient client() {
     final hc = HttpClient()
       ..connectionTimeout = const Duration(seconds: 20)
       ..userAgent = AppIdentity.userAgent;
@@ -42,7 +44,7 @@ class NetCheck {
   }
 
   static Future<List<NetCheckResult>> run() async {
-    final hc = _client();
+    final hc = client();
     final out = <NetCheckResult>[];
     final proxy = YomiVpnState.activeProxy();
     out.add(NetCheckResult('route', proxy == null ? 'system' : proxy.replaceAll(RegExp(r'//[^@/]*@'), '//***@')));

@@ -5,6 +5,7 @@ import 'dart:convert';
 import 'dart:ffi';
 import 'dart:io';
 
+import 'package:ffi/ffi.dart';
 import 'package:flutter/services.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
@@ -506,7 +507,22 @@ class WinVpnBackend {
 
   // ───────────── OpenVPN (OpenVPN GUI) ─────────────
 
-  static String? openVpnGui() {
+  static String? _openVpnGuiCache;
+  static DateTime? _openVpnGuiAt;
+
+  static void resetOpenVpnGuiCache() {
+    _openVpnGuiCache = null;
+    _openVpnGuiAt = null;
+  }
+
+  static String? openVpnGui({bool refresh = false}) {
+    final now = DateTime.now();
+    if (!refresh &&
+        _openVpnGuiAt != null &&
+        now.difference(_openVpnGuiAt!) < const Duration(seconds: 30)) {
+      return _openVpnGuiCache;
+    }
+    String? found;
     for (final base in [
       Platform.environment['ProgramFiles'],
       Platform.environment['ProgramW6432'],
@@ -514,9 +530,14 @@ class WinVpnBackend {
     ]) {
       if (base == null) continue;
       final f = File(p.join(base, 'OpenVPN', 'bin', 'openvpn-gui.exe'));
-      if (f.existsSync()) return f.path;
+      if (f.existsSync()) {
+        found = f.path;
+        break;
+      }
     }
-    return null;
+    _openVpnGuiCache = found;
+    _openVpnGuiAt = now;
+    return found;
   }
 
   static String get _ovpnHome => p.join(Platform.environment['USERPROFILE'] ?? '', 'OpenVPN');
@@ -524,7 +545,7 @@ class WinVpnBackend {
   Timer? _ovpnPoll;
 
   Future<bool> _ovpnUp(Map<String, dynamic> a) async {
-    final gui = openVpnGui();
+    final gui = openVpnGui(refresh: _openVpnGuiCache == null);
     if (gui == null) {
       throw PlatformException(
         code: 'ovpn',
@@ -629,16 +650,41 @@ class WinVpnBackend {
     if (hostPort == _activeSystemProxy) return;
     final backup = await _savedProxyFile;
     if (hostPort != null) {
-      if (!backup.existsSync()) {
-        await backup.writeAsString(jsonEncode({
-          'enable': await _regQuery('ProxyEnable'),
-          'server': await _regQuery('ProxyServer'),
-          'override': await _regQuery('ProxyOverride'),
-        }));
+      final needBackup = !await backup.exists();
+      try {
+        String? en, srv, ovr;
+        _WinReg.withInetKey(
+          needBackup ? (_WinReg.keyQueryValue | _WinReg.keySetValue) : _WinReg.keySetValue,
+          (hKey) {
+            if (needBackup) {
+              en = _WinReg.query(hKey, 'ProxyEnable');
+              srv = _WinReg.query(hKey, 'ProxyServer');
+              ovr = _WinReg.query(hKey, 'ProxyOverride');
+            }
+            _WinReg.setDword(hKey, 'ProxyEnable', 1);
+            _WinReg.setString(hKey, 'ProxyServer', hostPort);
+            _WinReg.setString(hKey, 'ProxyOverride', '<local>;localhost;127.*;10.*;192.168.*');
+          },
+        );
+        if (needBackup) {
+          await backup.writeAsString(jsonEncode({
+            'enable': en,
+            'server': srv,
+            'override': ovr,
+          }));
+        }
+      } catch (_) {
+        if (needBackup) {
+          await backup.writeAsString(jsonEncode({
+            'enable': await _regQuery('ProxyEnable'),
+            'server': await _regQuery('ProxyServer'),
+            'override': await _regQuery('ProxyOverride'),
+          }));
+        }
+        await _regSet('ProxyEnable', 'REG_DWORD', '1');
+        await _regSet('ProxyServer', 'REG_SZ', hostPort);
+        await _regSet('ProxyOverride', 'REG_SZ', '<local>;localhost;127.*;10.*;192.168.*');
       }
-      await _regSet('ProxyEnable', 'REG_DWORD', '1');
-      await _regSet('ProxyServer', 'REG_SZ', hostPort);
-      await _regSet('ProxyOverride', 'REG_SZ', '<local>;localhost;127.*;10.*;192.168.*');
       _activeSystemProxy = hostPort;
     } else {
       await restoreSystemProxy();
@@ -650,16 +696,29 @@ class WinVpnBackend {
   /// run at start-up, in case YomiHub was killed while "whole device" was on).
   Future<void> restoreSystemProxy() async {
     final backup = await _savedProxyFile;
-    if (!backup.existsSync()) {
+    if (!await backup.exists()) {
       _activeSystemProxy = null;
       return;
     }
     try {
       final j = jsonDecode(await backup.readAsString()) as Map;
       final en = '${j['enable'] ?? '0x0'}';
-      await _regSet('ProxyEnable', 'REG_DWORD', en.contains('1') ? '1' : '0');
-      j['server'] == null ? await _regDelete('ProxyServer') : await _regSet('ProxyServer', 'REG_SZ', '${j['server']}');
-      j['override'] == null ? await _regDelete('ProxyOverride') : await _regSet('ProxyOverride', 'REG_SZ', '${j['override']}');
+      final enableVal = en.contains('1') ? 1 : 0;
+      try {
+        _WinReg.withInetKey(_WinReg.keySetValue, (hKey) {
+          _WinReg.setDword(hKey, 'ProxyEnable', enableVal);
+          j['server'] == null
+              ? _WinReg.deleteValue(hKey, 'ProxyServer')
+              : _WinReg.setString(hKey, 'ProxyServer', '${j['server']}');
+          j['override'] == null
+              ? _WinReg.deleteValue(hKey, 'ProxyOverride')
+              : _WinReg.setString(hKey, 'ProxyOverride', '${j['override']}');
+        });
+      } catch (_) {
+        await _regSet('ProxyEnable', 'REG_DWORD', '$enableVal');
+        j['server'] == null ? await _regDelete('ProxyServer') : await _regSet('ProxyServer', 'REG_SZ', '${j['server']}');
+        j['override'] == null ? await _regDelete('ProxyOverride') : await _regSet('ProxyOverride', 'REG_SZ', '${j['override']}');
+      }
     } catch (_) {}
     try {
       await backup.delete();
@@ -668,18 +727,161 @@ class WinVpnBackend {
     _notifyInternetSettings();
   }
 
+  static int Function(Pointer, int, Pointer, int)? _internetSetOptionW;
+
   void _notifyInternetSettings() {
     try {
-      final wininet = DynamicLibrary.open('wininet.dll');
-      final setOption = wininet.lookupFunction<Int32 Function(Pointer, Uint32, Pointer, Uint32), int Function(Pointer, int, Pointer, int)>(
-        'InternetSetOptionW',
-      );
-      setOption(nullptr, 39 /*INTERNET_OPTION_SETTINGS_CHANGED*/, nullptr, 0);
-      setOption(nullptr, 37 /*INTERNET_OPTION_REFRESH*/, nullptr, 0);
+      _internetSetOptionW ??= DynamicLibrary.open('wininet.dll').lookupFunction<
+          Int32 Function(Pointer, Uint32, Pointer, Uint32),
+          int Function(Pointer, int, Pointer, int)>('InternetSetOptionW');
+      _internetSetOptionW!(nullptr, 39 /*INTERNET_OPTION_SETTINGS_CHANGED*/, nullptr, 0);
+      _internetSetOptionW!(nullptr, 37 /*INTERNET_OPTION_REFRESH*/, nullptr, 0);
     } catch (_) {}
   }
 
   bool get systemProxyActive => _activeSystemProxy != null;
+}
+
+/// Direct Windows Registry API (`advapi32.dll`) for
+/// `HKCU\Software\Microsoft\Windows\CurrentVersion\Internet Settings`.
+class _WinReg {
+  static const _hkcu = -2147483647; // (HKEY)(LONG)0x80000001
+  static const keyQueryValue = 0x0001;
+  static const keySetValue = 0x0002;
+  static const _regSz = 1;
+  static const _regExpandSz = 2;
+  static const _regDword = 4;
+  static const _errSuccess = 0;
+  static const _errFileNotFound = 2;
+  static const _errMoreData = 234;
+  static const _inetSubKey = r'Software\Microsoft\Windows\CurrentVersion\Internet Settings';
+
+  static DynamicLibrary? _advapi;
+  static int Function(int, Pointer<Utf16>, int, int, Pointer<IntPtr>)? _regOpenKeyExW;
+  static int Function(int, Pointer<Utf16>, Pointer<Uint32>, Pointer<Uint32>, Pointer<Uint8>, Pointer<Uint32>)?
+      _regQueryValueExW;
+  static int Function(int, Pointer<Utf16>, int, int, Pointer<Uint8>, int)? _regSetValueExW;
+  static int Function(int, Pointer<Utf16>)? _regDeleteValueW;
+  static int Function(int)? _regCloseKey;
+
+  static void _ensure() {
+    if (_advapi != null) return;
+    final dll = DynamicLibrary.open('advapi32.dll');
+    _regOpenKeyExW = dll.lookupFunction<
+        Int32 Function(IntPtr, Pointer<Utf16>, Uint32, Uint32, Pointer<IntPtr>),
+        int Function(int, Pointer<Utf16>, int, int, Pointer<IntPtr>)>('RegOpenKeyExW');
+    _regQueryValueExW = dll.lookupFunction<
+        Int32 Function(IntPtr, Pointer<Utf16>, Pointer<Uint32>, Pointer<Uint32>, Pointer<Uint8>, Pointer<Uint32>),
+        int Function(int, Pointer<Utf16>, Pointer<Uint32>, Pointer<Uint32>, Pointer<Uint8>, Pointer<Uint32>)>(
+      'RegQueryValueExW',
+    );
+    _regSetValueExW = dll.lookupFunction<
+        Int32 Function(IntPtr, Pointer<Utf16>, Uint32, Uint32, Pointer<Uint8>, Uint32),
+        int Function(int, Pointer<Utf16>, int, int, Pointer<Uint8>, int)>('RegSetValueExW');
+    _regDeleteValueW = dll.lookupFunction<
+        Int32 Function(IntPtr, Pointer<Utf16>),
+        int Function(int, Pointer<Utf16>)>('RegDeleteValueW');
+    _regCloseKey = dll.lookupFunction<Int32 Function(IntPtr), int Function(int)>('RegCloseKey');
+    _advapi = dll;
+  }
+
+  static T withInetKey<T>(int access, T Function(int hKey) fn) {
+    _ensure();
+    final subKey = _inetSubKey.toNativeUtf16();
+    final hKeyPtr = calloc<IntPtr>();
+    try {
+      final rc = _regOpenKeyExW!(_hkcu, subKey, 0, access, hKeyPtr);
+      if (rc != _errSuccess) throw StateError('RegOpenKeyExW failed: $rc');
+      final hKey = hKeyPtr.value;
+      try {
+        return fn(hKey);
+      } finally {
+        _regCloseKey!(hKey);
+      }
+    } finally {
+      calloc.free(subKey);
+      calloc.free(hKeyPtr);
+    }
+  }
+
+  static String? query(int hKey, String name) {
+    final namePtr = name.toNativeUtf16();
+    final typePtr = calloc<Uint32>();
+    final sizePtr = calloc<Uint32>();
+    Pointer<Uint8>? dataPtr;
+    try {
+      sizePtr.value = 512;
+      dataPtr = calloc<Uint8>(512);
+      var rc = _regQueryValueExW!(hKey, namePtr, nullptr, typePtr, dataPtr, sizePtr);
+      if (rc == _errMoreData) {
+        final needed = sizePtr.value;
+        calloc.free(dataPtr);
+        dataPtr = calloc<Uint8>(needed + 2);
+        sizePtr.value = needed + 2;
+        rc = _regQueryValueExW!(hKey, namePtr, nullptr, typePtr, dataPtr, sizePtr);
+      }
+      if (rc == _errFileNotFound) return null;
+      if (rc != _errSuccess) throw StateError('RegQueryValueExW($name) failed: $rc');
+      final type = typePtr.value;
+      final bytes = sizePtr.value;
+      if (type == _regDword && bytes >= 4) {
+        return '0x${dataPtr.cast<Uint32>().value.toRadixString(16)}';
+      }
+      if (type == _regSz || type == _regExpandSz) {
+        if (bytes == 0) return '';
+        final u16 = dataPtr.cast<Uint16>();
+        var len = bytes ~/ 2;
+        while (len > 0 && u16[len - 1] == 0) {
+          len--;
+        }
+        return String.fromCharCodes(u16.asTypedList(len));
+      }
+      return null;
+    } finally {
+      calloc.free(namePtr);
+      calloc.free(typePtr);
+      calloc.free(sizePtr);
+      if (dataPtr != null) calloc.free(dataPtr);
+    }
+  }
+
+  static void setDword(int hKey, String name, int value) {
+    final namePtr = name.toNativeUtf16();
+    final valPtr = calloc<Uint32>();
+    try {
+      valPtr.value = value;
+      final rc = _regSetValueExW!(hKey, namePtr, 0, _regDword, valPtr.cast<Uint8>(), 4);
+      if (rc != _errSuccess) throw StateError('RegSetValueExW($name) failed: $rc');
+    } finally {
+      calloc.free(namePtr);
+      calloc.free(valPtr);
+    }
+  }
+
+  static void setString(int hKey, String name, String value) {
+    final namePtr = name.toNativeUtf16();
+    final valPtr = value.toNativeUtf16();
+    try {
+      final byteLen = (value.length + 1) * 2;
+      final rc = _regSetValueExW!(hKey, namePtr, 0, _regSz, valPtr.cast<Uint8>(), byteLen);
+      if (rc != _errSuccess) throw StateError('RegSetValueExW($name) failed: $rc');
+    } finally {
+      calloc.free(namePtr);
+      calloc.free(valPtr);
+    }
+  }
+
+  static void deleteValue(int hKey, String name) {
+    final namePtr = name.toNativeUtf16();
+    try {
+      final rc = _regDeleteValueW!(hKey, namePtr);
+      if (rc != _errSuccess && rc != _errFileNotFound) {
+        throw StateError('RegDeleteValueW($name) failed: $rc');
+      }
+    } finally {
+      calloc.free(namePtr);
+    }
+  }
 }
 
 /// Same API as [MethodChannel] for the VPN code: Android talks to the

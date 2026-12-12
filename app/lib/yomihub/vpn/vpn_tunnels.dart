@@ -4,6 +4,7 @@ import 'package:yomi_vpn/yomihub/i18n/yomi_tr.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:isolate';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -124,7 +125,9 @@ class VpnGateServer {
     required this.ovpnBase64,
   });
 
-  String get ovpn {
+  late final String ovpn = _decodeOvpn();
+
+  String _decodeOvpn() {
     try {
       return utf8.decode(base64.decode(ovpnBase64.trim()));
     } catch (_) {
@@ -135,8 +138,25 @@ class VpnGateServer {
   bool get hasTcp => ovpn.contains('proto tcp');
 }
 
+Map<String, String> _vpnCountriesCache = const {};
+String _vpnCountriesLang = '';
+int _vpnCountriesVer = -1;
+
 /// Countries offered in "Quốc gia đích đến".
-Map<String, String> get vpnCountries => {for (final e in _vpnCountriesVi.entries) e.key: tr(e.value)};
+Map<String, String> get vpnCountries {
+  final lang = YomiTr.lang;
+  final ver = YomiTr.version.value;
+  if (_vpnCountriesCache.isEmpty ||
+      _vpnCountriesLang != lang ||
+      _vpnCountriesVer != ver) {
+    _vpnCountriesCache = Map<String, String>.unmodifiable({
+      for (final e in _vpnCountriesVi.entries) e.key: tr(e.value),
+    });
+    _vpnCountriesLang = lang;
+    _vpnCountriesVer = ver;
+  }
+  return _vpnCountriesCache;
+}
 const _vpnCountriesVi = <String, String>{
   '': 'Tự động (nhanh nhất)',
   'VN': 'Việt Nam',
@@ -202,7 +222,8 @@ class YomiTunnels extends ChangeNotifier {
     if (v != null && v.isNotEmpty && v != _error) yomiLogVpnError('Đường hầm VPN', v);
     _error = v;
   }
-  String traffic = '';
+  final ValueNotifier<String> trafficNotifier = ValueNotifier<String>('');
+  String get traffic => trafficNotifier.value;
   List<VpnGateServer>? vpnGate;
   DateTime? vpnGateAt;
 
@@ -219,7 +240,16 @@ class YomiTunnels extends ChangeNotifier {
   VpnProfile? get active =>
       profiles.where((p) => p.id == activeId).firstOrNull;
 
-  Future<void> init() async {
+  Future<void>? _initFuture;
+
+  Future<void> init() {
+    if (_box != null) return Future.value();
+    return _initFuture ??= _doInit().whenComplete(() {
+      if (_box == null) _initFuture = null;
+    });
+  }
+
+  Future<void> _doInit() async {
     if (_box != null) return;
     try {
       _box = await YomiHive.open('yomihub_vpn');
@@ -254,8 +284,8 @@ class YomiTunnels extends ChangeNotifier {
           notifyListeners();
         case 'ovpnTraffic':
           final m = Map<String, dynamic>.from(call.arguments as Map);
-          traffic = '⏱ ${_elapsed('${m['duration'] ?? ''}')} ↓ ${_bytes(m['in'])} ↑ ${_bytes(m['out'])}';
-          notifyListeners();
+          trafficNotifier.value =
+              '⏱ ${_elapsed('${m['duration'] ?? ''}')} ↓ ${_bytes(m['in'])} ↑ ${_bytes(m['out'])}';
         case 'wgState':
           // V8: "UP" only means the interface exists; "connected" waits for
           // a handshake (_awaitWgHandshake).
@@ -362,7 +392,7 @@ class YomiTunnels extends ChangeNotifier {
     await _box?.delete('activeWireGuard');
     _wgVerified = false;
     activeId = null;
-    traffic = '';
+    trafficNotifier.value = '';
     error = tr('Không bắt tay được với máy chủ WireGuard "{p0}" sau 15 giây – YomiHub đã gỡ đường hầm để máy không mất mạng. Hồ sơ có thể đã hết hạn (khoá hoặc endpoint cũ) hoặc mạng đang chặn UDP. Với Cloudflare hãy dùng mục Cloudflare WARP.',
         {'p0': name});
     state = 'error';
@@ -588,7 +618,7 @@ class YomiTunnels extends ChangeNotifier {
   static String _guessCountry(String name) {
     final m = RegExp(r'(?:^|[^A-Za-z])([A-Z]{2})(?:[^A-Za-z]|$)').firstMatch(name);
     final cc = m?.group(1) ?? '';
-    return vpnCountries.containsKey(cc) ? cc : '';
+    return _vpnCountriesVi.containsKey(cc) ? cc : '';
   }
 
   Future<void> deleteProfile(String id) async {
@@ -605,17 +635,10 @@ class YomiTunnels extends ChangeNotifier {
 
   // ───────────── VPN Gate (SoftEther) ─────────────
 
-  Future<List<VpnGateServer>> loadVpnGate({bool force = false}) async {
-    if (!force &&
-        vpnGate != null &&
-        vpnGateAt != null &&
-        DateTime.now().difference(vpnGateAt!).inMinutes < 30) {
-      return vpnGate!;
-    }
-    final res = await http
-        .get(Uri.parse('https://www.vpngate.net/api/iphone/'))
-        .timeout(const Duration(seconds: 40));
-    final lines = const LineSplitter().convert(utf8.decode(res.bodyBytes, allowMalformed: true));
+  static List<VpnGateServer> _parseVpnGateCsv(Uint8List bytes) {
+    final lines = const LineSplitter().convert(
+      utf8.decode(bytes, allowMalformed: true),
+    );
     final out = <VpnGateServer>[];
     for (final line in lines) {
       if (line.startsWith('*') || line.startsWith('#') || line.trim().isEmpty) {
@@ -638,6 +661,21 @@ class YomiTunnels extends ChangeNotifier {
       );
     }
     out.sort((a, b) => b.score.compareTo(a.score));
+    return out;
+  }
+
+  Future<List<VpnGateServer>> loadVpnGate({bool force = false}) async {
+    if (!force &&
+        vpnGate != null &&
+        vpnGateAt != null &&
+        DateTime.now().difference(vpnGateAt!).inMinutes < 30) {
+      return vpnGate!;
+    }
+    final res = await http
+        .get(Uri.parse('https://www.vpngate.net/api/iphone/'))
+        .timeout(const Duration(seconds: 40));
+    final bytes = res.bodyBytes;
+    final out = await Isolate.run(() => _parseVpnGateCsv(bytes));
     vpnGate = out;
     vpnGateAt = DateTime.now();
     notifyListeners();
@@ -780,7 +818,7 @@ class YomiTunnels extends ChangeNotifier {
     } catch (_) {}
     activeId = null;
     state = 'idle';
-    traffic = '';
+    trafficNotifier.value = '';
     if (!silent) notifyListeners();
   }
 }
