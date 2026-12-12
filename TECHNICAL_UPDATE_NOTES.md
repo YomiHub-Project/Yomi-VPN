@@ -50,6 +50,14 @@ Nhánh `dev-0.0.2` (từ `dev-0.0.1` `3e86cc7`), mã cuối `d7a63ba`. Claude đ
   - Chưa kiểm ở phiên này: WG-02 portable, WG-03 appxbundle, WG-08, WG-10, WG-13, WG-14, WG-20, WG-21 (co cửa sổ).
   - Lỗi giao diện nhỏ (để 0.0.3): **B6** Setup.exe hiện "VPN  DNS" (WinForms coi `&` là phím tắt — cần `&&` hoặc `UseMnemonic=false`); **B7** bật WARP lần đầu khi banner WebView2 xuất hiện → mục WARP thu lại, mục Tor mở ra (vị trí ExpansionTile bị lệch); **B8** thẻ trạng thái tab Kiểm tra ghi "tor" (mã dịch vụ) thay vì "Tor • Connected"; **B9** trình gỡ ghi "thư viện, lịch sử… trong Documents\Yomi-VPN" (chữ chép từ YomiHub).
 
+### Phát hành
+- Merge `dev-0.0.2` → `main` (`8cdf811`, giữ bản đồng bộ `source/` YomiHub 0.7.0 của `main`; README lấy bản 0.0.2). Mã `app/`, `lib/` trùng hoàn toàn `d7a63ba` (bản đã dựng).
+- Release `v0.0.2` **đã công bố 13/12/2026 00:37** (Latest, tag `v0.0.2` = `8cdf811`, 13 tệp, digest khớp 13/13; `releases/latest/download/SHA256SUMS.txt` trả bản 0.0.2). Tạo trên giao diện GitHub (phiên Claude cloud không được gọi API tạo Release — 403; đẩy tag qua git bị proxy ngắt → tag do Release tạo từ `main`). 13 tệp từ `Output\release_v0.0.2\`; digest GitHub khớp `SHA256SUMS.txt` (chỉ tệp 0.0.2). Ghi chú: `audit\audit-0.0.2\RELEASE_NOTES_v0.0.2.md`.
+- `Output\`: chỉ còn tệp 0.0.2; 0.0.1 + `.old-*` chuyển sang `Output\_old_20261213\` (560 MB, khôi phục bằng cách chuyển ngược lại).
+- **Windows ARM64 (13/12 00:40–00:56, Claude):** không dùng Antigravity (hết quota). Workflow `windows-arm64.yml` (commit `a04220f` trên `main`) nay đóng gói ngay trên runner `windows-11-arm`: chép VC++ ARM64 runtime (`VS 18\VC\Redist\MSVC\14.52.37025\arm64\Microsoft.VC145.CRT`), lấy `yomihub_bin` (Xray, Tor 0.4.9.13, lyrebird — bản x64, chạy giả lập) nguyên từ `Yomi-VPN-0.0.2-windows-x64-portable.zip` của Release, ghi `version.json`, nén portable, chạy `make_installer_exe.ps1 -Arch arm64` (script nay tự tìm `csc.exe` trong `Framework64`/`FrameworkArm64`/`Framework`). Run `49005159707` ĐẠT, artifact `yomi-vpn-windows-arm64-packages`. Artifact tải qua trình duyệt trên máy dự án (máy cloud bị chặn host lưu trữ artifact); kiểm: `Yomi-VPN.exe` và `vcruntime140.dll` là PE `0xAA64`, đủ 107 tệp.
+  - `Yomi-VPN-0.0.2-windows-arm64-portable.zip` 42.080.292 B `675ac204…0a4b`; `Yomi-VPN-0.0.2-windows-arm64-Setup.exe` 42.388.480 B `bdde600d…71ac`. `SHA256SUMS.txt` (12 dòng) thay trên Release; ghi chú Release cập nhật mục ARM64. Setup.exe ARM64 do chủ dự án kéo thả (hộp thoại tệp chặn .exe).
+  - Chưa chạy thử trên máy ARM64 thật.
+
 ### Để 0.0.3+
 TUN Windows (wintun), Xray toàn thiết bị Android, MASQUE, AmneziaWG/wstunnel, DoT/DoQ; ký mã Windows (Smart App Control); chuyển Kotlin Gradle Plugin sang Built-in Kotlin (cảnh báo Flutter).
 

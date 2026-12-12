@@ -51,7 +51,7 @@ Mỗi phiên cập nhật dự án (Claude, Antigravity, hoặc chủ dự án) 
 | Windows Sandbox | Setup bị Smart App Control chặn (chưa ký) → tắt SAC trong Sandbox → cài + chạy ĐẠT |
 | Đã biết | WebRTC lộ IP ở chế độ proxy hệ thống; SAC chặn exe chưa ký; banner WebView2 đẩy danh sách |
 
-### 12/12/2026 (21:37–00:xx) — Phiên 0.0.2: Claude + Antigravity Swarm2
+### 12–13/12/2026 (21:37–00:20) — Phiên 0.0.2: Claude + Antigravity Swarm2
 
 | Hạng mục | Kết quả |
 |---|---|
@@ -61,4 +61,8 @@ Mỗi phiên cập nhật dự án (Claude, Antigravity, hoặc chủ dự án) 
 | Kiểm thử | analyze 0 mới, test 3/3 + 8/8; Note 9 + AVD6 ĐẠT (WARP, Tor, VPN Gate trong/ngoài app); lỗi B1/B2/B3/B5 sửa ở `15ee180` |
 | Dựng | `build_all.ps1` 6 APK + Windows x64 Setup/portable/appxbundle; CI ARM64 `48995833880` ĐẠT |
 | Điều phối | REQ_001–007 ↔ RES_*; Antigravity hết credit 23:40 (Gemini 5h 1 %, Claude/GPT tuần 0 %) → Claude nhận phần @docs |
-| Tồn đọng | Kiểm thử GUI Windows 0.0.2, đóng gói ARM64, merge main + Release v0.0.2 (cập nhật mục này khi xong) |
+| Windows GUI | 14 ca ĐẠT (cài đè, WARP/Tor toàn máy qua Cốc Cốc, VPN Gate, đo tốc độ, DoH, kính, RTL, gỡ cài đặt trả proxy); lỗi nhỏ B6–B9 → 0.0.3 |
+| Phát hành | main `8cdf811`, Release v0.0.2 ĐÃ CÔNG BỐ 13/12 00:37, Latest (13 tệp, digest khớp SHA256SUMS); Output dọn, bản cũ ở `_old_20261213` |
+| ARM64 | Claude tự làm: CI đóng gói trên windows-11-arm (`a04220f`, run 49005159707), portable + Setup ARM64 lên Release, SHA256SUMS 12 dòng |
+| Kết thúc | Dừng autosave (STOP_AUTOSAVE_002), huỷ lịch 02:32, đóng phiên Antigravity/scrcpy/máy ảo |
+| Tồn đọng (0.0.3) | B6–B9; chép ngược mã dùng chung về YomiHub; chạy thử ARM64 trên máy thật; merge `main` (a04220f) vào nhánh dev mới |
