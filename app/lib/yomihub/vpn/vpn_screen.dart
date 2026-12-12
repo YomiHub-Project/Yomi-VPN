@@ -291,7 +291,9 @@ class _VpnScreenState extends State<VpnScreen> {
             // repaints every second (it used to rebuild the whole screen)
             ValueListenableBuilder<String>(
               valueListenable: tun.trafficNotifier,
-              builder: (context, t, _) => t.isEmpty ? const SizedBox.shrink() : Text(t),
+              // only while a tunnel runs (bug B5: the last counter stayed after Off)
+              builder: (context, t, _) =>
+                  t.isEmpty || tun.activeId == null ? const SizedBox.shrink() : Text(t),
             ),
           ],
         ),

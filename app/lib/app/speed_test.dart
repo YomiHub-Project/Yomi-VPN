@@ -78,17 +78,20 @@ class SpeedTest {
     return _mbps(bytes, sw);
   }
 
+  /// 0.0.2 (bug B2, Note 9 test: upload 60 Mbps > download 29 Mbps): the
+  /// time now runs until the server has answered, so data still sitting in
+  /// the socket buffer is not counted as sent. Chunked body: a slow route
+  /// stops early and the request still ends cleanly.
   static Future<double> _upload(HttpClient hc, void Function(SpeedPhase, double)? onProgress) async {
     const chunk = 64 * 1024;
     const total = 16 * 1024 * 1024;
     final block = Uint8List(chunk);
     final req = await hc.postUrl(Uri.parse('$_base/__up'));
     req.headers.contentType = ContentType.binary;
-    req.contentLength = total;
+    req.headers.chunkedTransferEncoding = true;
     final sw = Stopwatch()..start();
     var sent = 0, lastTick = 0;
-    // stop early on slow routes: the server still answers what it got
-    while (sent < total) {
+    while (sent < total && sw.elapsed < _phaseTime) {
       req.add(block);
       await req.flush();
       sent += chunk;
@@ -97,16 +100,10 @@ class SpeedTest {
         lastTick = ms;
         onProgress?.call(SpeedPhase.upload, _mbps(sent, sw));
       }
-      if (sw.elapsed > _phaseTime) break;
     }
-    final mbps = _mbps(sent, sw);
-    if (sent >= total) {
-      final res = await req.close().timeout(const Duration(seconds: 15));
-      await res.drain<void>();
-    } else {
-      req.abort();
-    }
-    return mbps;
+    final res = await req.close().timeout(const Duration(seconds: 20));
+    await res.drain<void>();
+    return _mbps(sent, sw);
   }
 
   static double _mbps(int bytes, Stopwatch sw) {

@@ -121,7 +121,10 @@ class YomiVpnApp extends ConsumerWidget {
             w = Directionality(textDirection: rtl ? TextDirection.rtl : TextDirection.ltr, child: w);
             return glass.enabled ? LiquidGlassScope(child: w) : w;
           },
-          home: const HomeShell(),
+          // 0.0.2 (bug B1, Note 9 test): tab labels and const sections kept the
+          // old language until something rebuilt them – the shell is rebuilt
+          // when the language changes (the open tab is kept, see HomeShell).
+          home: HomeShell(key: ValueKey('home-${YomiTr.lang}')),
         );
       },
     );

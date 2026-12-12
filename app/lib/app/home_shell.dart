@@ -17,8 +17,10 @@ class HomeShell extends ConsumerStatefulWidget {
 }
 
 class _HomeShellState extends ConsumerState<HomeShell> {
-  int _tab = 0;
-  final _built = <int>{0};
+  /// kept across the rebuild that follows a language change
+  static int _lastTab = 0;
+  int _tab = _lastTab;
+  late final _built = <int>{0, _tab};
 
   @override
   void initState() {
@@ -64,7 +66,7 @@ class _HomeShellState extends ConsumerState<HomeShell> {
       selectedIndex: _tab,
       backgroundColor: glass.onNav ? Colors.transparent : null,
       onDestinationSelected: (i) => setState(() {
-        _tab = i;
+        _tab = _lastTab = i;
         _built.add(i);
       }),
       destinations: [

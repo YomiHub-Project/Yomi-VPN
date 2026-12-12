@@ -40,6 +40,11 @@ jobs:
       - name: Build Windows arm64 (release)
         shell: pwsh
         working-directory: app
+        env:
+          # windows-11-arm runs VS 2026 (MSVC 14.52): <experimental/coroutine>,
+          # still used by flutter_inappwebview_windows, is a hard error
+          # (STL1011) unless this is defined (run 48992654828).
+          CL: /D_SILENCE_EXPERIMENTAL_COROUTINE_DEPRECATION_WARNINGS
         run: |
           flutter --disable-analytics
           flutter --version

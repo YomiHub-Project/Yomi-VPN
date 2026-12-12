@@ -227,17 +227,18 @@ ThemeData applyLiquidGlass(ThemeData t, LiquidGlassConfig cfg) {
     );
     out = out.copyWith(
       switchTheme: SwitchThemeData(
+        // 0.0.2 (bug B3): an "off" switch was white on white in light mode
         thumbColor: WidgetStateProperty.resolveWith(
           (s) => s.contains(WidgetState.selected)
               ? Colors.white
-              : Colors.white.withValues(alpha: dark ? 0.75 : 0.95),
+              : (dark ? Colors.white.withValues(alpha: 0.75) : cs.outline),
         ),
         trackColor: WidgetStateProperty.resolveWith(
           (s) => s.contains(WidgetState.selected)
               ? cs.primary.withValues(alpha: 0.65)
-              : glassFill,
+              : (dark ? glassFill : cs.surfaceContainerHighest.withValues(alpha: 0.85)),
         ),
-        trackOutlineColor: WidgetStatePropertyAll(_rimColor(dark)),
+        trackOutlineColor: WidgetStatePropertyAll(dark ? _rimColor(dark) : cs.outline),
         thumbIcon: const WidgetStatePropertyAll(null),
       ),
       sliderTheme: out.sliderTheme.copyWith(
