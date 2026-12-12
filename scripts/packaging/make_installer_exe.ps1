@@ -17,7 +17,9 @@ if (-not (Test-Path "$rel\Yomi-VPN.exe")) { throw "Missing $rel\Yomi-VPN.exe (ru
 $pv = (Get-Item "$rel\Yomi-VPN.exe").VersionInfo.ProductVersion
 if ($pv -ne "$name+$code") { Write-Warning "ProductVersion is '$pv', expected '$name+$code'" }
 
-$csc = "C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
+$csc = 'Framework64', 'FrameworkArm64', 'Framework' | ForEach-Object { "$env:WINDIR\Microsoft.NET\$_\v4.0.30319\csc.exe" } |
+    Where-Object { Test-Path $_ } | Select-Object -First 1   # Windows on ARM may have only FrameworkArm64
+if (-not $csc) { throw 'csc.exe (.NET Framework 4.x) not found' }
 $plat = if ($Arch -eq 'arm64') { 'anycpu' } else { 'x64' }   # .NET Framework 4.8 runs AnyCPU natively on ARM64
 $ico = "$app\windows\runner\resources\app_icon.ico"
 $utf8bom = New-Object System.Text.UTF8Encoding $true

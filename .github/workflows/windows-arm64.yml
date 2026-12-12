@@ -59,3 +59,48 @@ jobs:
           name: yomi-vpn-windows-arm64-release
           path: app/build/windows/arm64/runner/Release
           retention-days: 14
+      # Package on the runner (same steps as scripts/build/build_windows.ps1 + make_installer_exe.ps1):
+      # VC++ ARM64 runtime from the runner's Visual Studio, VPN helpers (x64, run under emulation)
+      # taken unchanged from the published x64 portable zip of the same version.
+      - name: Package Windows arm64 (portable zip + Setup.exe)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $app = "$env:GITHUB_WORKSPACE\app"
+          $rel = "$app\build\windows\arm64\runner\Release"
+          $out = Join-Path (Split-Path $env:GITHUB_WORKSPACE -Parent) 'Output'
+          New-Item -ItemType Directory -Force $out | Out-Null
+          $v = (Select-String "$app\pubspec.yaml" -Pattern '^version:\s*(\S+)').Matches[0].Groups[1].Value
+          $name, $code = $v.Split('+')
+          $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -property installationPath
+          $crt = Get-ChildItem "$vs\VC\Redist\MSVC\*\arm64\Microsoft.VC14*.CRT" -Directory | Sort-Object FullName | Select-Object -Last 1
+          if (-not $crt) { throw 'VC++ arm64 runtime not found' }
+          foreach ($n in 'msvcp140.dll','msvcp140_1.dll','msvcp140_2.dll','vcruntime140.dll','vcruntime140_1.dll','concrt140.dll') {
+            if (Test-Path "$($crt.FullName)\$n") { Copy-Item "$($crt.FullName)\$n" $rel -Force }
+          }
+          "VC++ runtime: $($crt.FullName)"
+          $zip64 = "$env:RUNNER_TEMP\x64-portable.zip"
+          Invoke-WebRequest "https://github.com/$env:GITHUB_REPOSITORY/releases/download/v$name/Yomi-VPN-$name-windows-x64-portable.zip" -OutFile $zip64
+          Expand-Archive $zip64 "$env:RUNNER_TEMP\x64" -Force
+          Copy-Item "$env:RUNNER_TEMP\x64\Yomi-VPN\yomihub_bin" $rel -Recurse -Force
+          if (-not (Test-Path "$rel\yomihub_bin\xray.exe") -or -not (Test-Path "$rel\yomihub_bin\tor\tor.exe")) { throw 'helpers missing' }
+          $vj = '{"app_name":"Yomi-VPN","version":"' + $name + '","build_number":"' + $code + '","package_name":"com.yomihub.vpn"}'
+          [IO.File]::WriteAllText("$rel\data\flutter_assets\version.json", $vj, (New-Object System.Text.UTF8Encoding($false)))
+          Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem
+          $zip = "$out\Yomi-VPN-$name-windows-arm64-portable.zip"
+          $fs = [IO.File]::Open($zip, 'CreateNew')
+          $za = New-Object IO.Compression.ZipArchive($fs, [IO.Compression.ZipArchiveMode]::Create)
+          try {
+            Get-ChildItem $rel -Recurse -File | ForEach-Object {
+              $rp = $_.FullName.Substring($rel.Length + 1).Replace('\', '/')
+              [IO.Compression.ZipFileExtensions]::CreateEntryFromFile($za, $_.FullName, "Yomi-VPN/$rp", 'Optimal') | Out-Null
+            }
+          } finally { $za.Dispose(); $fs.Dispose() }
+          & "$env:GITHUB_WORKSPACE\scripts\packaging\make_installer_exe.ps1" -Arch arm64
+          Get-ChildItem $out | ForEach-Object { '{0}  {1}  {2}' -f (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower(), $_.Name, $_.Length } | Tee-Object "$out\SHA256-arm64.txt"
+          "OUT=$out" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
+      - uses: actions/upload-artifact@v4
+        with:
+          name: yomi-vpn-windows-arm64-packages
+          path: ${{ env.OUT }}
+          retention-days: 30
