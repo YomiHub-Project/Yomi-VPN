@@ -205,6 +205,37 @@ final class DoHProviders {
     region: 'Iran',
   );
 
+  /// 0.0.2 (sheet Project GitHub › AdGuard / uBlock): AdGuard DNS with its
+  /// default ad & tracker blocking (same JSON API as the unfiltered server).
+  static const adguardAdblock = DoHProvider(
+    id: 12,
+    name: 'AdGuard (AdBlock)',
+    url: 'https://dns.adguard-dns.com/dns-query',
+    bootstrapIPs: ['94.140.14.14', '94.140.15.15', '2a10:50c0::ad1:ff', '2a10:50c0::ad2:ff'],
+    description: 'Blocks ads and trackers',
+    region: 'Global',
+  );
+
+  /// 0.0.2: Cloudflare 1.1.1.2 – blocks malware and phishing.
+  static const cloudflareSecurity = DoHProvider(
+    id: 13,
+    name: 'Cloudflare (Security)',
+    url: 'https://security.cloudflare-dns.com/dns-query',
+    bootstrapIPs: ['1.1.1.2', '1.0.0.2', '2606:4700:4700::1112', '2606:4700:4700::1002'],
+    description: 'Blocks malware and phishing',
+    region: 'Global',
+  );
+
+  /// 0.0.2: Cloudflare 1.1.1.3 – malware + adult content (family).
+  static const cloudflareFamily = DoHProvider(
+    id: 14,
+    name: 'Cloudflare (Family)',
+    url: 'https://family.cloudflare-dns.com/dns-query',
+    bootstrapIPs: ['1.1.1.3', '1.0.0.3', '2606:4700:4700::1113', '2606:4700:4700::1003'],
+    description: 'Blocks malware and adult content',
+    region: 'Global',
+  );
+
   /// All providers in a list
   static const List<DoHProvider> all = [
     cloudflare,
@@ -219,6 +250,9 @@ final class DoHProviders {
     controld,
     njalla,
     shecan,
+    adguardAdblock,
+    cloudflareSecurity,
+    cloudflareFamily,
   ];
 
   static final Map<int, DoHProvider> byId = {

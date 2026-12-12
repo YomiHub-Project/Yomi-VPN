@@ -99,6 +99,7 @@ class SettingsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
+      backgroundColor: glassPageBackground(context),
       appBar: AppBar(title: Text(tr('Cài đặt'))),
       body: ListView(
         // 0.0.2: keep the last rows above the floating Liquid Glass tab bar

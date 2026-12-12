@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:yomi_vpn/app/net_check.dart';
 import 'package:yomi_vpn/app/speed_test.dart';
 import 'package:yomi_vpn/yomihub/i18n/yomi_tr.dart';
+import 'package:yomi_vpn/yomihub/ui/liquid_glass.dart';
 import 'package:yomi_vpn/yomihub/vpn/vpn_service.dart';
 
 /// IP / DNS leak check of the current connection.
@@ -70,6 +71,7 @@ class _NetCheckScreenState extends State<NetCheckScreen> {
     final vpn = YomiVpnService.instance;
     final active = vpn.activeKinds();
     return Scaffold(
+      backgroundColor: glassPageBackground(context),
       appBar: AppBar(title: Text(tr('Kiểm tra kết nối'))),
       // With Liquid Glass the tab bar floats over the page (extendBody): the
       // Scaffold places the FAB by keyboard insets only, so lift it by the

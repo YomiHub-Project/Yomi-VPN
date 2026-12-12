@@ -13,6 +13,7 @@ import 'package:yomi_vpn/yomihub/vpn/vpn_tunnels.dart';
 import 'package:yomi_vpn/yomihub/vpn/dns_section.dart';
 import 'package:yomi_vpn/yomihub/vpn/win/win_vpn.dart';
 import 'package:yomi_vpn/yomihub/vpn/ext_vpn.dart';
+import 'package:yomi_vpn/yomihub/ui/liquid_glass.dart';
 import 'package:yomi_vpn/yomihub/prefs/yomi_prefs.dart';
 
 /// YomiHub 0.1.5: "VPN & DNS" — a hub with five separate pages:
@@ -214,10 +215,13 @@ class _VpnScreenState extends State<VpnScreen> {
     };
     final needsVpn = widget.page != 'dns' && widget.page != 'hub';
     return Scaffold(
+      backgroundColor: glassPageBackground(context),
       appBar: AppBar(title: Text(title)),
       body: needsVpn && !vpn.supported
           ? Center(child: Text(tr('Mục VPN hỗ trợ Android và Windows. Mục DNS dùng được trên mọi nền tảng.')))
           : ListView(
+              // 0.0.2: last rows stay above the floating Liquid Glass tab bar
+              padding: EdgeInsets.only(bottom: 16 + MediaQuery.paddingOf(context).bottom),
               children: [
                 if (_busy) const LinearProgressIndicator(),
                 if (vpn.webViewNeedsRestart && widget.page != 'dns' && !_webViewNoteClosed)
@@ -276,7 +280,18 @@ class _VpnScreenState extends State<VpnScreen> {
         leading: Icon(on ? Icons.vpn_lock : Icons.vpn_key_off_outlined,
             color: on ? Colors.green : null),
         title: Text(on ? tr('VPN đang bật') : tr('VPN đang tắt')),
-        subtitle: Text(_activeSummary),
+        subtitle: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(_activeSummary),
+            // 0.0.2: OpenVPN / SoftEther traffic counter; only this line
+            // repaints every second (it used to rebuild the whole screen)
+            ValueListenableBuilder<String>(
+              valueListenable: tun.trafficNotifier,
+              builder: (context, t, _) => t.isEmpty ? const SizedBox.shrink() : Text(t),
+            ),
+          ],
+        ),
         trailing: on
             ? TextButton(
                 onPressed: () => _run(() async {
