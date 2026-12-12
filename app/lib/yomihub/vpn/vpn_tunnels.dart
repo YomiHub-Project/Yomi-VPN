@@ -664,6 +664,62 @@ class YomiTunnels extends ChangeNotifier {
     return out;
   }
 
+  final Map<String, int?> gatePing = {};
+
+  static int _gatePort(VpnGateServer s) {
+    final m = RegExp(r'^\s*remote\s+\S+\s+(\d+)', multiLine: true).firstMatch(s.ovpn);
+    final p = m == null ? null : int.tryParse(m.group(1)!);
+    return (p != null && p > 0 && p <= 65535) ? p : 443;
+  }
+
+  /// Measures TCP connect latency to [host]:[port] in milliseconds, or null
+  /// on timeout / error.
+  Future<int?> tcpPing(
+    String host,
+    int port, {
+    Duration timeout = const Duration(seconds: 3),
+  }) async {
+    if (host.trim().isEmpty || port <= 0 || port > 65535) return null;
+    final sw = Stopwatch()..start();
+    Socket? socket;
+    try {
+      socket = await Socket.connect(host, port, timeout: timeout);
+      sw.stop();
+      return sw.elapsedMilliseconds;
+    } catch (_) {
+      return null;
+    } finally {
+      socket?.destroy();
+    }
+  }
+
+  /// Pings up to [limit] visible VPN Gate servers concurrently (max 8) and
+  /// stores results in [gatePing] keyed by `'vpngate_${server.ip}'`.
+  Future<void> pingGateServers({int limit = 30}) async {
+    final all = vpnGate;
+    if (all == null || all.isEmpty || limit <= 0) return;
+    final cc = country.toUpperCase();
+    final targets = all
+        .where((s) => cc.isEmpty || s.countryCode.toUpperCase() == cc)
+        .take(limit)
+        .toList();
+    if (targets.isEmpty) return;
+    const maxConcurrent = 8;
+    var next = 0;
+    Future<void> worker() async {
+      while (true) {
+        final i = next++;
+        if (i >= targets.length) return;
+        final s = targets[i];
+        gatePing['vpngate_${s.ip}'] = await tcpPing(s.ip, _gatePort(s));
+      }
+    }
+
+    final workers = targets.length < maxConcurrent ? targets.length : maxConcurrent;
+    await Future.wait([for (var i = 0; i < workers; i++) worker()]);
+    notifyListeners();
+  }
+
   Future<List<VpnGateServer>> loadVpnGate({bool force = false}) async {
     if (!force &&
         vpnGate != null &&
@@ -678,6 +734,7 @@ class YomiTunnels extends ChangeNotifier {
     final out = await Isolate.run(() => _parseVpnGateCsv(bytes));
     vpnGate = out;
     vpnGateAt = DateTime.now();
+    gatePing.clear();
     notifyListeners();
     return out;
   }

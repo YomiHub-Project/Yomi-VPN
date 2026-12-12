@@ -154,6 +154,30 @@ class YomiVpnService extends ChangeNotifier {
 
   String torStatus = 'OFF';
 
+  int? _torBootstrap;
+  int _torBootstrapNotified = -1;
+
+  /// Tor bootstrap progress (0..100) while starting/running when reported by
+  /// the backend, or null when Tor is not running / progress is unavailable.
+  int? get torBootstrap => _torBootstrap;
+
+  void _setTorBootstrap(int? pct) {
+    final next = pct?.clamp(0, 100);
+    if (next == _torBootstrap) return;
+    _torBootstrap = next;
+    if (next == null) {
+      _torBootstrapNotified = -1;
+      notifyListeners();
+      return;
+    }
+    if (next == 100 ||
+        _torBootstrapNotified < 0 ||
+        (next - _torBootstrapNotified).abs() >= 5) {
+      _torBootstrapNotified = next;
+      notifyListeners();
+    }
+  }
+
   /// 0.1.6: Tor tunnel for other apps / the whole device is up.
   bool torVpnUp = false;
   String? _torVpnError;
@@ -205,6 +229,7 @@ class YomiVpnService extends ChangeNotifier {
 
   Future<void> setTorBridge(String v) async {
     WinVpnBackend.instance.torBridge = v;
+    WinVpnBackend.instance.clearTorBridgeOverride();
     await _put('torBridge', v);
     if (Platform.isAndroid) {
       // applied live over the control port – no restart
@@ -255,7 +280,7 @@ class YomiVpnService extends ChangeNotifier {
 
   void _startTorStallWatch(int generation) {
     final id = ++_torWatchId;
-    if (!Platform.isAndroid || !torBridgeFallback || !TorBridgeFallback.appliesTo(torBridge)) return;
+    if (!supported || !torBridgeFallback || !TorBridgeFallback.appliesTo(torBridge)) return;
     unawaited(_torStallWatch(generation, id));
   }
 
@@ -274,7 +299,12 @@ class YomiVpnService extends ChangeNotifier {
       );
       await _applyTorFallback(lastGood);
     }
-    bool live() => id == _torWatchId && generation == _torGeneration && YomiVpnState.torEnabled && torBridge == chosen;
+    bool live() =>
+        id == _torWatchId &&
+        generation == _torGeneration &&
+        YomiVpnState.torEnabled &&
+        torBridge == chosen &&
+        !(Platform.isWindows && _pendingTorStart == null && !YomiVpnState.torRunning && torStatus == 'OFF');
     while (live() && !tracker.finished) {
       await Future.delayed(torWatchInterval);
       if (!live()) return;
@@ -370,7 +400,7 @@ class YomiVpnService extends ChangeNotifier {
   }
 
   Future<void> _sendTorBridges() async {
-    if (!Platform.isAndroid) return;
+    if (!supported) return;
     try {
       if (_ptBridges == null) {
         final j = jsonDecode(await rootBundle.loadString('assets/yomihub_vpn/tor_pt_config.json')) as Map;
@@ -379,7 +409,9 @@ class YomiVpnService extends ChangeNotifier {
             '${e.key}'.replaceAll('-azure', ''): [for (final l in e.value as List) '$l'],
         };
       }
-      await _channel.invokeMethod('torBridges', {'mode': torBridge, 'lines': _ptBridges});
+      if (Platform.isAndroid) {
+        await _channel.invokeMethod('torBridges', {'mode': torBridge, 'lines': _ptBridges});
+      }
     } catch (e) {
       AppLogger.log('[VPN] Không nạp được danh sách cầu nối Tor: $e', logLevel: LogLevel.warning);
     }
@@ -580,14 +612,21 @@ class YomiVpnService extends ChangeNotifier {
           if (torStatus == 'OFF') {
             YomiVpnState.torRunning = false;
             YomiVpnState.bump();
-          } else if (torStatus == 'ON' && YomiVpnState.torEnabled && !YomiVpnState.torRunning) {
-            // 0.4.4: Tor often finishes bootstrapping after torStart gave up
-            // (90 s). Before, the late "ON" only changed the label: routing
-            // stayed on the kill switch (127.0.0.1:9) and every source failed
-            // with "Connection refused" (logs 1.txt 29/10) until restart.
-            unawaited(_onTorLateOn());
+            _setTorBootstrap(null);
+          } else if (torStatus == 'ON') {
+            if (_torBootstrap != null) _setTorBootstrap(100);
+            if (YomiVpnState.torEnabled && !YomiVpnState.torRunning) {
+              // 0.4.4: Tor often finishes bootstrapping after torStart gave up
+              // (90 s). Before, the late "ON" only changed the label: routing
+              // stayed on the kill switch (127.0.0.1:9) and every source failed
+              // with "Connection refused" (logs 1.txt 29/10) until restart.
+              unawaited(_onTorLateOn());
+            }
           }
           notifyListeners();
+        case 'torBootstrap':
+          final pct = (call.arguments as num?)?.toInt();
+          _setTorBootstrap(YomiVpnState.torEnabled ? pct : null);
         case 'torBridge':
           torBridgeActive = '${call.arguments}';
           // fixed mode = chosen by the user; "auto" = tor was blocked;
@@ -814,6 +853,7 @@ class YomiVpnService extends ChangeNotifier {
   Future<void> _startTor(int generation) async {
     if (!supported) return;
     torStatus = 'STARTING';
+    if (Platform.isWindows) _setTorBootstrap(0);
     notifyListeners();
     try {
       if (Platform.isWindows && WinVpnBackend.instance.xrayPurpose == 'proxy') {
@@ -834,6 +874,8 @@ class YomiVpnService extends ChangeNotifier {
       YomiVpnState.torSocksPort = (info['socksPort'] as num?)?.toInt() ?? 0;
       torStatus = '${info['status']}';
       YomiVpnState.torRunning = torStatus == 'ON' && YomiVpnState.torHttpPort > 0;
+      if (YomiVpnState.torRunning && _torBootstrap != null) _setTorBootstrap(100);
+      if (torStatus == 'OFF') _setTorBootstrap(null);
       // 0.4.4: say where tor stopped ("Bootstrapped 45%: …") so blocked
       // networks can be told apart from a slow first start.
       final boot = '${info['bootstrap'] ?? ''}';
@@ -862,6 +904,7 @@ class YomiVpnService extends ChangeNotifier {
       lastError = e is PlatformException ? (e.message ?? e.code) : '$e';
       torStatus = 'OFF';
       YomiVpnState.torRunning = false;
+      _setTorBootstrap(null);
     }
     YomiVpnState.bump();
     await _applyBrowserProxy();
@@ -913,6 +956,7 @@ class YomiVpnService extends ChangeNotifier {
     torStatus = 'OFF';
     YomiVpnState.torRunning = false;
     YomiVpnState.bump();
+    _setTorBootstrap(null);
     notifyListeners();
     try {
       await _channel.invokeMethod('torVpnStop');

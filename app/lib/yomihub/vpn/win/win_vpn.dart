@@ -68,11 +68,17 @@ class WinVpnBackend {
   int _torControl = 0;
   String _torrcExtra = '';
   String torStatus = 'OFF';
+  String _torBootPhase = '';
+  int? _torLastPct;
+  String? _torBridgeOverride;
+  String _torBridgeApplied = '';
   bool warpUp = false;
   bool wgUp = false;
 
   /// '' (none), 'snowflake', 'obfs4', 'meek'
   String torBridge = '';
+
+  void clearTorBridgeOverride() => _torBridgeOverride = null;
 
   Future<dynamic> invoke(String channel, String method, dynamic args) async {
     final a = args is Map ? Map<String, dynamic>.from(args) : <String, dynamic>{};
@@ -91,6 +97,10 @@ class WinVpnBackend {
         return true;
       case 'torStatus':
         return _torInfo();
+      case 'torDiag':
+        return {'bootstrap': _torBootPhase, 'applied': _torBridgeApplied};
+      case 'torBridges':
+        return _applyTorBridges('${a['mode'] ?? ''}', a['lines']);
       case 'torNewIdentity':
         return _torControlCmd(['SIGNAL NEWNYM']);
       case 'torExitNodes':
@@ -373,7 +383,46 @@ class WinVpnBackend {
         'status': torStatus,
         'httpPort': torStatus == 'ON' ? httpPort : 0,
         'socksPort': _torSocks,
+        'bootstrap': torStatus == 'ON' ? '' : _torBootPhase,
+        'bridge': _torBridgeApplied,
       };
+
+  static String _torQuote(String s) =>
+      '"${s.replaceAll('\\', '\\\\').replaceAll('"', '\\"')}"';
+
+  Future<bool> _applyTorBridges(String mode, dynamic rawLines) async {
+    if (!(_tor?.alive ?? false)) {
+      _torBridgeOverride = mode;
+      return true;
+    }
+    if (mode.isEmpty) {
+      final ok = await _torControlCmd(['SETCONF UseBridges=0']);
+      if (ok) {
+        _torBridgeApplied = '';
+        _emit('yomihub/vpn', 'torBridge', '');
+      }
+      return ok;
+    }
+    List<String> lines = const [];
+    if (rawLines is Map && rawLines[mode] is List) {
+      lines = [for (final e in rawLines[mode] as List) '$e'];
+    }
+    if (lines.isEmpty) lines = await _bridgeLines(mode);
+    final lyre = p.join(_bin, 'tor', 'pluggable_transports', 'lyrebird.exe');
+    if (lines.isEmpty || !File(lyre).existsSync()) return false;
+    final plugin = _torQuote(
+      'meek_lite,obfs2,obfs3,obfs4,scramblesuit,webtunnel,snowflake exec ${WinProc.shortPath(lyre)}',
+    );
+    final bridges = lines.map((l) => 'Bridge=${_torQuote(l)}').join(' ');
+    final ok = await _torControlCmd(['SETCONF ClientTransportPlugin=$plugin $bridges UseBridges=1']);
+    if (ok) {
+      _torBridgeApplied = mode;
+      _emit('yomihub/vpn', 'torBridge', mode);
+    } else {
+      _emit('yomihub/vpn', 'torBridgeError', '$mode: SETCONF rejected');
+    }
+    return ok;
+  }
 
   /// Bridge lines shipped with the Tor Expert Bundle (pt_config.json).
   Future<List<String>> _bridgeLines(String kind) async {
@@ -392,7 +441,11 @@ class WinVpnBackend {
       throw PlatformException(code: 'tor', message: tr('Thiếu yomihub_bin\\tor\\tor.exe – hãy giải nén lại đầy đủ gói YomiHub cho Windows.'));
     }
     torStatus = 'STARTING';
+    _torBootPhase = '';
+    _torLastPct = 0;
+    _torBridgeApplied = '';
     _emit('yomihub/vpn', 'torStatus', torStatus);
+    _emit('yomihub/vpn', 'torBootstrap', 0);
     final dir = await _dataDir();
     final data = Directory(p.join(dir.path, 'tor_data'));
     await data.create(recursive: true);
@@ -410,10 +463,12 @@ class WinVpnBackend {
     if (File(geo).existsSync()) b.writeln('GeoIPFile ${WinProc.shortPath(geo)}');
     final geo6 = p.join(_bin, 'tor', 'geoip6');
     if (File(geo6).existsSync()) b.writeln('GeoIPv6File ${WinProc.shortPath(geo6)}');
-    if (torBridge.isNotEmpty) {
+    final activeBridge = _torBridgeOverride ?? torBridge;
+    if (activeBridge.isNotEmpty) {
       final lyre = p.join(_bin, 'tor', 'pluggable_transports', 'lyrebird.exe');
-      final lines = await _bridgeLines(torBridge);
+      final lines = await _bridgeLines(activeBridge);
       if (File(lyre).existsSync() && lines.isNotEmpty) {
+        _torBridgeApplied = activeBridge;
         b
           ..writeln('UseBridges 1')
           ..writeln('ClientTransportPlugin meek_lite,obfs2,obfs3,obfs4,scramblesuit,webtunnel,snowflake exec ${WinProc.shortPath(lyre)}');
@@ -429,15 +484,27 @@ class WinVpnBackend {
     _tor = proc;
     final done = Completer<bool>();
     late final StreamSubscription sub;
+    final bootRe = RegExp(r'Bootstrapped (\d+)%(?:\s*\([^)]*\))?:\s*(.*)');
     sub = proc.lines.listen((l) {
-      final m = RegExp(r'Bootstrapped (\d+)%').firstMatch(l);
-      if (m != null && m.group(1) == '100' && !done.isCompleted) done.complete(true);
+      final m = bootRe.firstMatch(l);
+      if (m != null) {
+        final pct = int.tryParse(m.group(1)!);
+        final sum = (m.group(2) ?? '').trim().replaceAll('"', "'");
+        if (pct != null) {
+          _torBootPhase = 'NOTICE BOOTSTRAP PROGRESS=$pct SUMMARY="$sum"';
+          if (pct != _torLastPct) {
+            _torLastPct = pct;
+            _emit('yomihub/vpn', 'torBootstrap', pct);
+          }
+          if (pct == 100 && !done.isCompleted) done.complete(true);
+        }
+      }
       if (l.contains('[err]') && !done.isCompleted) done.complete(false);
     }, onDone: () {
       if (!done.isCompleted) done.complete(false);
     });
-    // Bridges (Snowflake) can take a few minutes on slow networks.
-    final ok = await done.future.timeout(Duration(seconds: torBridge.isEmpty ? 120 : 240), onTimeout: () => false);
+    // Bridges (Snowflake) and fallback chains can take a few minutes on slow networks.
+    final ok = await done.future.timeout(Duration(seconds: activeBridge.isEmpty ? 120 : 280), onTimeout: () => false);
     await sub.cancel();
     if (!ok) {
       final last = proc.log.reversed.take(6).toList().reversed.join('\n');
@@ -450,6 +517,7 @@ class WinVpnBackend {
     // Local HTTP proxy in front of Tor's SOCKS port (plain HTTP and CONNECT).
     await _xrayStart(bridgeConfig(Uri.parse('socks5://127.0.0.1:$_torSocks')), 'tor');
     torStatus = 'ON';
+    _torBridgeOverride = null;
     _emit('yomihub/vpn', 'torStatus', torStatus);
     _watchTor(proc);
     return _torInfo();
@@ -465,7 +533,11 @@ class WinVpnBackend {
         t.cancel();
         _tor = null;
         torStatus = 'OFF';
+        _torBootPhase = '';
+        _torLastPct = null;
+        _torBridgeApplied = '';
         if (_xrayFor == 'tor') unawaited(_xrayStop());
+        _emit('yomihub/vpn', 'torBootstrap', null);
         _emit('yomihub/vpn', 'torStatus', torStatus);
       }
     });
@@ -474,9 +546,14 @@ class WinVpnBackend {
   Future<void> _torStop() async {
     final t = _tor;
     _tor = null;
+    _torBootPhase = '';
+    _torLastPct = null;
+    _torBridgeOverride = null;
+    _torBridgeApplied = '';
     if (_xrayFor == 'tor') await _xrayStop();
     await t?.kill();
     torStatus = 'OFF';
+    _emit('yomihub/vpn', 'torBootstrap', null);
     _emit('yomihub/vpn', 'torStatus', torStatus);
   }
 
