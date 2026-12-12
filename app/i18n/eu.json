@@ -22,5 +22,20 @@
   "Đường đi của ứng dụng": "Aplikazioaren ibilbidea",
   "Địa chỉ IP hiện tại": "Uneko IP helbidea",
   "Khi nhà mạng chặn một trang (lỗi TLS/DNS), tiện ích tự thử lại qua Tor – kể cả tiện ích ngoài Phạm vi VPN": "Operadoreak gune bat blokeatzen duenean (TLS/DNS errorea), luzapenak Tor bidez saiatzen da berriro – baita VPN esparrutik kanpoko luzapenak ere",
-  "Tự chuyển qua Tor khi trang bị chặn": "Aldatu automatikoki Tor-era gune bat blokeatzen denean"
+  "Tự chuyển qua Tor khi trang bị chặn": "Aldatu automatikoki Tor-era gune bat blokeatzen denean",
+  "Tự tải và cài bản mới": "Deskargatu eta instalatu bertsio berriak automatikoki",
+  "Tải về, kiểm tra SHA-256 rồi mở trình cài đặt ngay khi có bản mới": "Deskargatu, egiaztatu SHA-256 eta ireki instalatzailea bertsio berria atera bezain laster",
+  "Máy đang chậm: Yomi-VPN tạm giảm độ mờ để giao diện mượt hơn.": "Gailua motela da: Yomi-VPN-ek lausotzea jaitsi du aldi baterako, interfazea arin mantentzeko.",
+  "Cài đặt ngay": "Instalatu orain",
+  "Đo tốc độ": "Abiadura-proba",
+  "Đang đo độ trễ…": "Latentzia neurtzen…",
+  "Đang đo tải xuống…": "Deskarga neurtzen…",
+  "Đang đo tải lên…": "Igoera neurtzen…",
+  "Đo qua đường đi của ứng dụng (speed.cloudflare.com)": "Aplikazioaren bidearen bidez neurtua (speed.cloudflare.com)",
+  "Không đo được tốc độ: {p0}": "Abiadura-probak huts egin du: {p0}",
+  "Bắt đầu": "Hasi",
+  "Độ trễ": "Latentzia",
+  "Tải xuống": "Deskarga",
+  "Tải lên": "Igoera",
+  "Đo độ trễ từ máy bạn (TCP)": "Neurtu latentzia gailu honetatik (TCP)"
 }

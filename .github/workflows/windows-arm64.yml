@@ -1,0 +1,61 @@
+# Yomi-VPN 0.0.2: native Windows ARM64 build.
+# Flutter builds Windows only for the architecture of the build machine, and the
+# project PC is x64, so the ARM64 runner folder is built here on a GitHub-hosted
+# Windows 11 ARM64 machine. scripts/build/fetch_ci_arm64.ps1 downloads the
+# artifact into app/build/windows/arm64/runner/Release; build_windows.ps1
+# -Arch arm64 -SkipBuild, make_installer_exe.ps1 -Arch arm64 and
+# make_appxbundle.ps1 then package it on the project PC (same signing).
+name: windows-arm64
+on:
+  workflow_dispatch:
+  push:
+    # dev branches: only commits whose message contains [arm64] build (the
+    # 5-minute autosave commits never do); release tags always build
+    branches: ['dev-*', 'main']
+    tags: ['v*']
+permissions:
+  contents: read
+# no workflow-level concurrency: the 5-minute autosave pushes would cancel a
+# running build even though their own job is skipped (seen 12/12, run 48991330992)
+jobs:
+  build:
+    if: github.event_name != 'push' || startsWith(github.ref, 'refs/tags/') || contains(join(github.event.commits.*.message, ' '), '[arm64]')
+    runs-on: windows-11-arm
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Flutter 3.47.6
+        shell: pwsh
+        run: |
+          git clone --depth 1 --branch 3.47.6 https://github.com/flutter/flutter.git "$env:RUNNER_TEMP\flutter"
+          "$env:RUNNER_TEMP\flutter\bin" | Out-File -Append -Encoding utf8 $env:GITHUB_PATH
+      - name: NuGet (flutter_inappwebview_windows)
+        shell: pwsh
+        run: |
+          if (-not (Get-Command nuget -ErrorAction SilentlyContinue)) {
+            New-Item -ItemType Directory -Force "$env:RUNNER_TEMP\nuget" | Out-Null
+            Invoke-WebRequest https://dist.nuget.org/win-x86-commandline/latest/nuget.exe -OutFile "$env:RUNNER_TEMP\nuget\nuget.exe"
+            "$env:RUNNER_TEMP\nuget" | Out-File -Append -Encoding utf8 $env:GITHUB_PATH
+          }
+      - name: Build Windows arm64 (release)
+        shell: pwsh
+        working-directory: app
+        env:
+          # windows-11-arm runs VS 2026 (MSVC 14.52): <experimental/coroutine>,
+          # still used by flutter_inappwebview_windows, is a hard error
+          # (STL1011) unless this is defined (run 48992654828).
+          CL: /D_SILENCE_EXPERIMENTAL_COROUTINE_DEPRECATION_WARNINGS
+        run: |
+          flutter --disable-analytics
+          flutter --version
+          flutter pub get
+          $v = (Select-String pubspec.yaml -Pattern '^version:\s*(\S+)').Matches[0].Groups[1].Value
+          $name, $code = $v.Split('+')
+          flutter build windows --release --build-name $name --build-number $code
+          Get-ChildItem build\windows\arm64\runner\Release | Format-Table Name, Length
+          if (-not (Test-Path build\windows\arm64\runner\Release\Yomi-VPN.exe)) { throw 'no arm64 Yomi-VPN.exe' }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: yomi-vpn-windows-arm64-release
+          path: app/build/windows/arm64/runner/Release
+          retention-days: 14

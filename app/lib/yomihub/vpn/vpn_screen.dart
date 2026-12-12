@@ -13,11 +13,28 @@ import 'package:yomi_vpn/yomihub/vpn/vpn_tunnels.dart';
 import 'package:yomi_vpn/yomihub/vpn/dns_section.dart';
 import 'package:yomi_vpn/yomihub/vpn/win/win_vpn.dart';
 import 'package:yomi_vpn/yomihub/vpn/ext_vpn.dart';
+import 'package:yomi_vpn/yomihub/ui/liquid_glass.dart';
 import 'package:yomi_vpn/yomihub/prefs/yomi_prefs.dart';
 
 /// YomiHub 0.1.5: "VPN & DNS" — a hub with five separate pages:
 /// VPN services (one at a time), in-app scope (extensions / WebView /
 /// browser), outside apps / whole device, destination country, and DNS.
+/// 0.0.2: `vpnCountries` re-translates every country name on each call and was
+/// read many times per build: cached until the app language changes.
+Map<String, String> _countriesCache = const {};
+int _countriesVer = -1;
+Map<String, String> get _countries {
+  if (_countriesVer != YomiTr.version.value || _countriesCache.isEmpty) {
+    _countriesCache = vpnCountries;
+    _countriesVer = YomiTr.version.value;
+  }
+  return _countriesCache;
+}
+
+/// 0.0.2: the WebView2 note is shown once per session and can be closed
+/// (it pushed the service list down while the user was tapping).
+bool _webViewNoteClosed = false;
+
 class VpnScreen extends StatefulWidget {
   /// hub, services, scope, apps, country, dns
   final String page;
@@ -30,6 +47,7 @@ class VpnScreen extends StatefulWidget {
 class _VpnScreenState extends State<VpnScreen> {
   final vpn = YomiVpnService.instance;
   bool _busy = false;
+  late final bool _ovpnGuiInstalled = Platform.isWindows && WinVpnBackend.openVpnGui() != null;
 
   @override
   void initState() {
@@ -123,7 +141,10 @@ class _VpnScreenState extends State<VpnScreen> {
 
   String _torLabel() => switch (vpn.torStatus) {
         'ON' => tr('Đã kết nối • HTTP {p0} • SOCKS {p1}{p2}{p3}', {'p0': YomiVpnState.torHttpPort, 'p1': YomiVpnState.torSocksPort, 'p2': vpn.torVpnUp ? ' • ${_appsSummary.replaceFirst('YomiHub + ', '')}' : '', 'p3': vpn.torVpnError != null && !vpn.torVpnUp && vpn.warpMode != WarpMode.app ? ' • VPN: ${vpn.torVpnError}' : ''}),
-        'STARTING' => tr('Đang kết nối mạng Tor…'),
+        // 0.0.2: bootstrap % (Windows tor.exe reports it; null on Android)
+        'STARTING' => vpn.torBootstrap == null
+            ? tr('Đang kết nối mạng Tor…')
+            : '${tr('Đang kết nối mạng Tor…')} ${vpn.torBootstrap}%',
         'STOPPING' => tr('Đang dừng…'),
         _ => tr('Đã tắt'),
       };
@@ -197,19 +218,29 @@ class _VpnScreenState extends State<VpnScreen> {
     };
     final needsVpn = widget.page != 'dns' && widget.page != 'hub';
     return Scaffold(
+      backgroundColor: glassPageBackground(context),
       appBar: AppBar(title: Text(title)),
       body: needsVpn && !vpn.supported
           ? Center(child: Text(tr('Mục VPN hỗ trợ Android và Windows. Mục DNS dùng được trên mọi nền tảng.')))
           : ListView(
+              // 0.0.2: last rows stay above the floating Liquid Glass tab bar
+              padding: EdgeInsets.only(bottom: 16 + MediaQuery.paddingOf(context).bottom),
               children: [
                 if (_busy) const LinearProgressIndicator(),
-                if (vpn.webViewNeedsRestart && widget.page != 'dns')
-                  MaterialBanner(
-                    leading: Icon(Icons.restart_alt, color: Colors.orange),
-                    content: Text(
+                if (vpn.webViewNeedsRestart && widget.page != 'dns' && !_webViewNoteClosed)
+                  ListTile(
+                    dense: true,
+                    leading: const Icon(Icons.restart_alt, color: Colors.orange),
+                    subtitle: Text(
                       tr('Windows: WebView2 (trình duyệt, xác minh Cloudflare, WebView của tiện ích) chỉ đổi đường đi khi khởi động lại YomiHub. Tiện ích và tải xuống đã dùng cài đặt mới ngay.'),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
                     ),
-                    actions: [SizedBox.shrink()],
+                    trailing: IconButton(
+                      tooltip: tr('Đóng'),
+                      icon: const Icon(Icons.close),
+                      onPressed: () => setState(() => _webViewNoteClosed = true),
+                    ),
                   ),
                 if (vpn.lastError != null || tun.error != null)
                   MaterialBanner(
@@ -252,7 +283,20 @@ class _VpnScreenState extends State<VpnScreen> {
         leading: Icon(on ? Icons.vpn_lock : Icons.vpn_key_off_outlined,
             color: on ? Colors.green : null),
         title: Text(on ? tr('VPN đang bật') : tr('VPN đang tắt')),
-        subtitle: Text(_activeSummary),
+        subtitle: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(_activeSummary),
+            // 0.0.2: OpenVPN / SoftEther traffic counter; only this line
+            // repaints every second (it used to rebuild the whole screen)
+            ValueListenableBuilder<String>(
+              valueListenable: tun.trafficNotifier,
+              // only while a tunnel runs (bug B5: the last counter stayed after Off)
+              builder: (context, t, _) =>
+                  t.isEmpty || tun.activeId == null ? const SizedBox.shrink() : Text(t),
+            ),
+          ],
+        ),
         trailing: on
             ? TextButton(
                 onPressed: () => _run(() async {
@@ -285,7 +329,7 @@ class _VpnScreenState extends State<VpnScreen> {
           _hubTile(Icons.apps_outlined,
               Platform.isWindows ? tr('VPN cho toàn bộ máy tính') : tr('VPN cho ứng dụng ngoài / toàn thiết bị'), _appsSummary, 'apps'),
           _hubTile(Icons.public, tr('Quốc gia đích'),
-              '${countryFlag(tun.country)} ${vpnCountries[tun.country] ?? tun.country}', 'country'),
+              '${countryFlag(tun.country)} ${_countries[tun.country] ?? tun.country}', 'country'),
         ],
         _hubTile(Icons.dns_outlined, 'DNS', tr('DNS-over-HTTPS (DoH) và nhà cung cấp DNS'), 'dns'),
       ];
@@ -386,7 +430,8 @@ class _VpnScreenState extends State<VpnScreen> {
             ),
           ),
         // 0.5.7: a fixed transport that stalls is replaced automatically
-        if (Platform.isAndroid && TorBridgeFallback.appliesTo(vpn.torBridge))
+        // 0.0.2: also on Windows (tor.exe ControlPort, RES_002)
+        if (TorBridgeFallback.appliesTo(vpn.torBridge))
           SwitchListTile(
             secondary: const Icon(Icons.swap_calls),
             title: Text(tr('Tự đổi cầu nối khi Tor bị kẹt')),
@@ -422,7 +467,7 @@ class _VpnScreenState extends State<VpnScreen> {
         TunnelType.openvpn,
         Icons.lock_outline,
         Platform.isWindows
-            ? tr('Nhập file .ovpn của nhà cung cấp VPN. Windows: YomiHub chuyển hồ sơ cho OpenVPN GUI ({p0}), đường hầm OpenVPN luôn áp cho toàn máy.', {'p0': WinVpnBackend.openVpnGui() == null ? tr('chưa cài – tải “OpenVPN Community” tại openvpn.net') : tr('đã cài')})
+            ? tr('Nhập file .ovpn của nhà cung cấp VPN. Windows: YomiHub chuyển hồ sơ cho OpenVPN GUI ({p0}), đường hầm OpenVPN luôn áp cho toàn máy.', {'p0': !_ovpnGuiInstalled ? tr('chưa cài – tải “OpenVPN Community” tại openvpn.net') : tr('đã cài')})
             : tr('Nhập file .ovpn của nhà cung cấp VPN (hoặc máy chủ OpenVPN của bạn).'),
       ),
       _profileSection(
@@ -597,7 +642,7 @@ class _VpnScreenState extends State<VpnScreen> {
       ListTile(
         leading: Text(countryFlag(tun.country), style: const TextStyle(fontSize: 24)),
         title: Text(tr('Chọn quốc gia')),
-        subtitle: Text(vpnCountries[tun.country] ?? tun.country),
+        subtitle: Text(_countries[tun.country] ?? tun.country),
         onTap: _pickCountry,
       ),
       Padding(
@@ -649,7 +694,7 @@ class _VpnScreenState extends State<VpnScreen> {
       builder: (ctx) => SimpleDialog(
         title: Text(tr('Quốc gia đích đến')),
         children: [
-          for (final e in vpnCountries.entries)
+          for (final e in _countries.entries)
             SimpleDialogOption(
               onPressed: () => Navigator.pop(ctx, e.key),
               child: Row(children: [
@@ -679,7 +724,7 @@ class _VpnScreenState extends State<VpnScreen> {
     try {
       final s = await tun.pickVpnGate(cc);
       if (s == null) {
-        _snack(tr('Không có máy chủ VPN Gate cho {p0}', {'p0': vpnCountries[cc] ?? cc}));
+        _snack(tr('Không có máy chủ VPN Gate cho {p0}', {'p0': _countries[cc] ?? cc}));
         return;
       }
       if (!await _guard(VpnKind.softether)) return;
@@ -729,7 +774,7 @@ class _VpnScreenState extends State<VpnScreen> {
           ListTile(
             leading: Text(countryFlag(p.country), style: const TextStyle(fontSize: 22)),
             title: Text(p.name, maxLines: 1, overflow: TextOverflow.ellipsis),
-            subtitle: Text(tun.activeId == p.id ? _stateLabel(tun.state) : (vpnCountries[p.country] ?? tr('Chưa gắn quốc gia'))),
+            subtitle: Text(tun.activeId == p.id ? _stateLabel(tun.state) : (_countries[p.country] ?? tr('Chưa gắn quốc gia'))),
             trailing: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -757,7 +802,7 @@ class _VpnScreenState extends State<VpnScreen> {
                         builder: (ctx) => SimpleDialog(
                           title: Text(tr('Quốc gia của máy chủ')),
                           children: [
-                            for (final e in vpnCountries.entries)
+                            for (final e in _countries.entries)
                               SimpleDialogOption(
                                 onPressed: () => Navigator.pop(ctx, e.key),
                                 child: Text('${countryFlag(e.key)}  ${e.key.isEmpty ? tr('Không rõ') : e.value}'),
@@ -806,6 +851,11 @@ class _VpnScreenState extends State<VpnScreen> {
         .where((s) => cc.isEmpty || s.countryCode.toUpperCase() == cc)
         .take(30)
         .toList();
+    // 0.0.2: once measured from this device, fastest servers first
+    if (tun.gatePing.isNotEmpty) {
+      int key(VpnGateServer s) => tun.gatePing['vpngate_${s.ip}'] ?? 1 << 30;
+      shown.sort((a, b) => key(a).compareTo(key(b)));
+    }
     final own = tun.profiles.where((p) => p.type == TunnelType.softether && !p.id.startsWith('vpngate_')).toList();
     return _section(
       'SoftEther VPN',
@@ -833,22 +883,33 @@ class _VpnScreenState extends State<VpnScreen> {
         ListTile(
           leading: const Icon(Icons.cloud_download_outlined),
           title: Text(servers == null ? tr('Tải danh sách máy chủ VPN Gate') : tr('Làm mới danh sách ({p0} máy chủ)', {'p0': servers.length})),
-          subtitle: Text(tr('Lọc theo: {p0} {p1}', {'p0': countryFlag(cc), 'p1': vpnCountries[cc] ?? cc})),
+          subtitle: Text(tr('Lọc theo: {p0} {p1}', {'p0': countryFlag(cc), 'p1': _countries[cc] ?? cc})),
           onTap: () => _run(() async {
             try {
               await tun.loadVpnGate(force: true);
+              await tun.pingGateServers();
             } catch (e) {
               yomiLogVpnError('Tải danh sách VPN Gate', e);
               _snack(tr('Không tải được VPN Gate: {p0}', {'p0': e}));
             }
           }),
         ),
+        if (servers != null)
+          ListTile(
+            leading: const Icon(Icons.network_ping),
+            title: Text(tr('Đo độ trễ từ máy bạn (TCP)')),
+            onTap: () => _run(() => tun.pingGateServers()),
+          ),
         for (final s in shown)
           ListTile(
             dense: true,
             leading: Text(countryFlag(s.countryCode), style: const TextStyle(fontSize: 20)),
             title: Text(s.host),
-            subtitle: Text(tr('{p0} • ping {p1} ms • {p2} Mbps • {p3} phiên', {'p0': s.country, 'p1': s.ping, 'p2': (s.speed / 1e6).toStringAsFixed(1), 'p3': s.sessions})),
+            subtitle: Text(tr('{p0} • ping {p1} ms • {p2} Mbps • {p3} phiên', {'p0': s.country, 'p1': s.ping, 'p2': (s.speed / 1e6).toStringAsFixed(1), 'p3': s.sessions}) +
+                switch (tun.gatePing['vpngate_${s.ip}']) {
+                  null => '',
+                  final ms => ' • TCP $ms ms',
+                }),
             trailing: tun.activeId == 'vpngate_${s.ip}'
                 ? const Icon(Icons.check_circle, color: Colors.green)
                 : const Icon(Icons.play_circle_outline),
@@ -1002,7 +1063,7 @@ class _VpnScreenState extends State<VpnScreen> {
           ListTile(
             leading: Text(countryFlag(p.country), style: const TextStyle(fontSize: 22)),
             title: Text(p.name, maxLines: 1, overflow: TextOverflow.ellipsis),
-            subtitle: Text('${p.type.label} • ${tun.activeId == p.id ? _stateLabel(tun.state) : (vpnCountries[p.country] ?? tr('Chưa gắn quốc gia'))}'),
+            subtitle: Text('${p.type.label} • ${tun.activeId == p.id ? _stateLabel(tun.state) : (_countries[p.country] ?? tr('Chưa gắn quốc gia'))}'),
             trailing: IconButton(
               tooltip: tun.activeId == p.id ? tr('Ngắt') : tr('Kết nối'),
               icon: Icon(tun.activeId == p.id ? Icons.stop_circle_outlined : Icons.play_circle_outline),
@@ -1078,7 +1139,7 @@ class _VpnScreenState extends State<VpnScreen> {
             leading: Text(countryFlag(YomiExtVpn.urbanCountry == 'uk' ? 'GB' : YomiExtVpn.urbanCountry.toUpperCase()),
                 style: const TextStyle(fontSize: 22)),
             title: Text(tr('Vị trí')),
-            subtitle: Text(vpnCountries[YomiExtVpn.urbanCountry.toUpperCase()] ?? YomiExtVpn.urbanCountry.toUpperCase()),
+            subtitle: Text(_countries[YomiExtVpn.urbanCountry.toUpperCase()] ?? YomiExtVpn.urbanCountry.toUpperCase()),
             trailing: const Icon(Icons.chevron_right),
             onTap: _pickUrbanLocation,
           ),
@@ -1189,7 +1250,7 @@ class _VpnScreenState extends State<VpnScreen> {
             for (final l in all)
               ListTile(
                 leading: Text(countryFlag(l.country), style: const TextStyle(fontSize: 22)),
-                title: Text(vpnCountries[l.country] ?? (l.name.isEmpty ? l.country : l.name)),
+                title: Text(_countries[l.country] ?? (l.name.isEmpty ? l.country : l.name)),
                 subtitle: Text('${l.group} • ${l.host}'),
                 selected: l.cc == YomiExtVpn.urbanCountry,
                 onTap: () => Navigator.pop(ctx, l.cc),

@@ -22,5 +22,20 @@
   "Đường đi của ứng dụng": "Ilova yo'nalishi",
   "Địa chỉ IP hiện tại": "Joriy IP manzil",
   "Khi nhà mạng chặn một trang (lỗi TLS/DNS), tiện ích tự thử lại qua Tor – kể cả tiện ích ngoài Phạm vi VPN": "Provayder saytni bloklaganda (TLS/DNS xatosi), kengaytma Tor orqali qayta urinadi – VPN doirasidan tashqaridagi kengaytmalar ham",
-  "Tự chuyển qua Tor khi trang bị chặn": "Sayt bloklanganda avtomatik Tor’ga o‘tish"
+  "Tự chuyển qua Tor khi trang bị chặn": "Sayt bloklanganda avtomatik Tor’ga o‘tish",
+  "Tự tải và cài bản mới": "Yangi versiyalarni avtomatik yuklab olish va o‘rnatish",
+  "Tải về, kiểm tra SHA-256 rồi mở trình cài đặt ngay khi có bản mới": "Yangi versiya chiqishi bilanoq yuklab olish, SHA-256 ni tekshirish va o‘rnatuvchini ochish",
+  "Máy đang chậm: Yomi-VPN tạm giảm độ mờ để giao diện mượt hơn.": "Bu qurilma sekin: interfeys silliq ishlashi uchun Yomi-VPN xiralikni vaqtincha kamaytirdi.",
+  "Cài đặt ngay": "Hozir o‘rnatish",
+  "Đo tốc độ": "Tezlik testi",
+  "Đang đo độ trễ…": "Kechikish o‘lchanmoqda…",
+  "Đang đo tải xuống…": "Yuklab olish o‘lchanmoqda…",
+  "Đang đo tải lên…": "Yuklash o‘lchanmoqda…",
+  "Đo qua đường đi của ứng dụng (speed.cloudflare.com)": "Ilova yo‘nalishi orqali o‘lchandi (speed.cloudflare.com)",
+  "Không đo được tốc độ: {p0}": "Tezlik testi amalga oshmadi: {p0}",
+  "Bắt đầu": "Boshlash",
+  "Độ trễ": "Kechikish",
+  "Tải xuống": "Yuklab olish",
+  "Tải lên": "Yuklash",
+  "Đo độ trễ từ máy bạn (TCP)": "Ushbu qurilmadan kechikishni oʻlchash (TCP)"
 }

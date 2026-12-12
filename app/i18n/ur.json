@@ -22,5 +22,20 @@
   "Đường đi của ứng dụng": "ایپ کا راستہ",
   "Địa chỉ IP hiện tại": "موجودہ IP ایڈریس",
   "Khi nhà mạng chặn một trang (lỗi TLS/DNS), tiện ích tự thử lại qua Tor – kể cả tiện ích ngoài Phạm vi VPN": "جب انٹرنیٹ فراہم کنندہ کسی سائٹ کو بلاک کرتا ہے (TLS/DNS خرابی) تو ایکسٹینشن Tor کے ذریعے دوبارہ کوشش کرتی ہے – بشمول VPN کے دائرے سے باہر کی ایکسٹینشنز",
-  "Tự chuyển qua Tor khi trang bị chặn": "سائٹ بلاک ہونے پر خودکار طور پر Tor پر منتقل ہوں"
+  "Tự chuyển qua Tor khi trang bị chặn": "سائٹ بلاک ہونے پر خودکار طور پر Tor پر منتقل ہوں",
+  "Tự tải và cài bản mới": "نئے ورژن خودکار طور پر ڈاؤن لوڈ اور انسٹال کریں",
+  "Tải về, kiểm tra SHA-256 rồi mở trình cài đặt ngay khi có bản mới": "نیا ورژن آتے ہی ڈاؤن لوڈ کریں، SHA-256 کی تصدیق کریں اور انسٹالر کھولیں",
+  "Máy đang chậm: Yomi-VPN tạm giảm độ mờ để giao diện mượt hơn.": "یہ آلہ سست ہے: انٹرفیس کو رواں رکھنے کے لیے Yomi-VPN نے فی الحال دھندلاپن کم کر دیا ہے۔",
+  "Cài đặt ngay": "ابھی انسٹال کریں",
+  "Đo tốc độ": "اسپیڈ ٹیسٹ",
+  "Đang đo độ trễ…": "تاخیر ناپی جا رہی ہے…",
+  "Đang đo tải xuống…": "ڈاؤن لوڈ ناپا جا رہا ہے…",
+  "Đang đo tải lên…": "اپ لوڈ ناپا جا رہا ہے…",
+  "Đo qua đường đi của ứng dụng (speed.cloudflare.com)": "ایپ کے راستے سے ناپا گیا (speed.cloudflare.com)",
+  "Không đo được tốc độ: {p0}": "اسپیڈ ٹیسٹ ناکام ہو گیا: {p0}",
+  "Bắt đầu": "شروع کریں",
+  "Độ trễ": "تاخیر",
+  "Tải xuống": "ڈاؤن لوڈ",
+  "Tải lên": "اپ لوڈ",
+  "Đo độ trễ từ máy bạn (TCP)": "اس ڈیوائس سے لیٹنسی ناپیں (TCP)"
 }

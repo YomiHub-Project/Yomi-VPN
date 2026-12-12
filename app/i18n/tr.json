@@ -20,5 +20,20 @@
   "Đã có phiên bản mới {p0}": "Yeni sürüm {p0} mevcut",
   "Đã tải xong, đang mở trình cài đặt…": "İndirildi, yükleyici açılıyor…",
   "Đường đi của ứng dụng": "Uygulama rotası",
-  "Địa chỉ IP hiện tại": "Geçerli IP adresi"
+  "Địa chỉ IP hiện tại": "Geçerli IP adresi",
+  "Tự tải và cài bản mới": "Yeni sürümleri otomatik olarak indir ve yükle",
+  "Tải về, kiểm tra SHA-256 rồi mở trình cài đặt ngay khi có bản mới": "Yeni sürüm çıkar çıkmaz indir, SHA-256’yı doğrula ve yükleyiciyi aç",
+  "Máy đang chậm: Yomi-VPN tạm giảm độ mờ để giao diện mượt hơn.": "Bu cihaz yavaş: Yomi-VPN, arayüzü akıcı tutmak için bulanıklığı şimdilik azalttı.",
+  "Cài đặt ngay": "Şimdi yükle",
+  "Đo tốc độ": "Hız testi",
+  "Đang đo độ trễ…": "Gecikme ölçülüyor…",
+  "Đang đo tải xuống…": "İndirme ölçülüyor…",
+  "Đang đo tải lên…": "Yükleme ölçülüyor…",
+  "Đo qua đường đi của ứng dụng (speed.cloudflare.com)": "Uygulama rotası üzerinden ölçüldü (speed.cloudflare.com)",
+  "Không đo được tốc độ: {p0}": "Hız testi başarısız oldu: {p0}",
+  "Bắt đầu": "Başlat",
+  "Độ trễ": "Gecikme",
+  "Tải xuống": "İndirme",
+  "Tải lên": "Yükleme",
+  "Đo độ trễ từ máy bạn (TCP)": "Bu cihazdan gecikmeyi ölç (TCP)"
 }

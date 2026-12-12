@@ -22,5 +22,20 @@
   "Đường đi của ứng dụng": "Appens rute",
   "Địa chỉ IP hiện tại": "Gjeldende IP-adresse",
   "Khi nhà mạng chặn một trang (lỗi TLS/DNS), tiện ích tự thử lại qua Tor – kể cả tiện ích ngoài Phạm vi VPN": "Når internettleverandøren blokkerer et nettsted (TLS/DNS-feil), prøver utvidelsen på nytt via Tor – også utvidelser utenfor VPN-omfanget",
-  "Tự chuyển qua Tor khi trang bị chặn": "Bytt automatisk til Tor når et nettsted blokkeres"
+  "Tự chuyển qua Tor khi trang bị chặn": "Bytt automatisk til Tor når et nettsted blokkeres",
+  "Tự tải và cài bản mới": "Last ned og installer nye versjoner automatisk",
+  "Tải về, kiểm tra SHA-256 rồi mở trình cài đặt ngay khi có bản mới": "Last ned, bekreft SHA-256 og åpne installasjonsprogrammet så snart en ny versjon er ute",
+  "Máy đang chậm: Yomi-VPN tạm giảm độ mờ để giao diện mượt hơn.": "Enheten er treg: Yomi-VPN senket uskarpheten midlertidig for å holde grensesnittet jevnt.",
+  "Cài đặt ngay": "Installer nå",
+  "Đo tốc độ": "Hastighetstest",
+  "Đang đo độ trễ…": "Måler ventetid…",
+  "Đang đo tải xuống…": "Måler nedlasting…",
+  "Đang đo tải lên…": "Måler opplasting…",
+  "Đo qua đường đi của ứng dụng (speed.cloudflare.com)": "Målt gjennom appens rute (speed.cloudflare.com)",
+  "Không đo được tốc độ: {p0}": "Hastighetstest mislyktes: {p0}",
+  "Bắt đầu": "Start",
+  "Độ trễ": "Ventetid",
+  "Tải xuống": "Nedlasting",
+  "Tải lên": "Opplasting",
+  "Đo độ trễ từ máy bạn (TCP)": "Mål forsinkelse fra denne enheten (TCP)"
 }

@@ -32,6 +32,11 @@ class LiquidGlassConfig {
   final bool menus;
   final bool nav;
   final bool browser;
+
+  /// 0.0.2: lowered for the session by [YomiPerf] when frames are too slow
+  /// (0 = full, 1 = light blur, 2 = no blur).
+  final int perfTier;
+  bool get reduced => perfTier > 0;
   const LiquidGlassConfig({
     this.enabled = false,
     this.blur = 18,
@@ -41,7 +46,20 @@ class LiquidGlassConfig {
     this.menus = true,
     this.nav = true,
     this.browser = true,
+    this.perfTier = 0,
   });
+
+  LiquidGlassConfig copyWith({double? blur, double? frost, double? radius}) => LiquidGlassConfig(
+    enabled: enabled,
+    blur: blur ?? this.blur,
+    frost: frost ?? this.frost,
+    radius: radius ?? this.radius,
+    controls: controls,
+    menus: menus,
+    nav: nav,
+    browser: browser,
+    perfTier: perfTier,
+  );
 
   bool get onControls => enabled && controls;
   bool get onMenus => enabled && menus;
@@ -54,12 +72,19 @@ class LiquidGlassNotifier extends Notifier<LiquidGlassConfig> {
   LiquidGlassConfig build() {
     void listener() {
       final n = _read();
+      YomiPerf.glassActive = n.enabled && n.perfTier < 2;
       if (!_same(n, state)) state = n;
     }
 
     YomiPrefs.changes.addListener(listener);
-    ref.onDispose(() => YomiPrefs.changes.removeListener(listener));
-    return _read();
+    YomiPerf.tier.addListener(listener);
+    ref.onDispose(() {
+      YomiPrefs.changes.removeListener(listener);
+      YomiPerf.tier.removeListener(listener);
+    });
+    final first = _read();
+    YomiPerf.glassActive = first.enabled;
+    return first;
   }
 
   static bool _same(LiquidGlassConfig a, LiquidGlassConfig b) =>
@@ -70,7 +95,8 @@ class LiquidGlassNotifier extends Notifier<LiquidGlassConfig> {
       a.controls == b.controls &&
       a.menus == b.menus &&
       a.nav == b.nav &&
-      a.browser == b.browser;
+      a.browser == b.browser &&
+      a.perfTier == b.perfTier;
 
   static LiquidGlassConfig _read() => LiquidGlassConfig(
     enabled: YomiPrefs.get<bool>('liquidGlass', false),
@@ -81,6 +107,7 @@ class LiquidGlassNotifier extends Notifier<LiquidGlassConfig> {
     menus: true,
     nav: true,
     browser: true,
+    perfTier: YomiPerf.tier.value,
   );
 
   Future<void> setEnabled(bool v) => YomiPrefs.set('liquidGlass', v);
@@ -188,26 +215,30 @@ ThemeData applyLiquidGlass(ThemeData t, LiquidGlassConfig cfg) {
         if (s.contains(WidgetState.disabled)) {
           return glassFill.withValues(alpha: 0.05);
         }
-        final base = tinted ? cs.primary.withValues(alpha: 0.55) : glassFill;
+        // 0.0.2: 55% primary over a light page gave ~2:1 contrast for white
+        // text; keep the tinted button nearly opaque in light mode
+        final base = tinted ? cs.primary.withValues(alpha: dark ? 0.55 : 0.88) : glassFill;
         return s.contains(WidgetState.pressed)
             ? Color.alphaBlend(pressed, base)
             : base;
       }),
-      side: WidgetStatePropertyAll(rim),
+      side: WidgetStatePropertyAll(dark ? rim : BorderSide(color: cs.outline.withValues(alpha: 0.6))),
+      foregroundColor: tinted ? WidgetStatePropertyAll(cs.onPrimary) : null,
     );
     out = out.copyWith(
       switchTheme: SwitchThemeData(
+        // 0.0.2 (bug B3): an "off" switch was white on white in light mode
         thumbColor: WidgetStateProperty.resolveWith(
           (s) => s.contains(WidgetState.selected)
               ? Colors.white
-              : Colors.white.withValues(alpha: dark ? 0.75 : 0.95),
+              : (dark ? Colors.white.withValues(alpha: 0.75) : cs.outline),
         ),
         trackColor: WidgetStateProperty.resolveWith(
           (s) => s.contains(WidgetState.selected)
               ? cs.primary.withValues(alpha: 0.65)
-              : glassFill,
+              : (dark ? glassFill : cs.surfaceContainerHighest.withValues(alpha: 0.85)),
         ),
-        trackOutlineColor: WidgetStatePropertyAll(_rimColor(dark)),
+        trackOutlineColor: WidgetStatePropertyAll(dark ? _rimColor(dark) : cs.outline),
         thumbIcon: const WidgetStatePropertyAll(null),
       ),
       sliderTheme: out.sliderTheme.copyWith(
@@ -281,10 +312,15 @@ class LiquidGlassScope extends StatelessWidget {
 /// a root BackdropGroup stopped the window from ever painting.
 final bool _grouped = Platform.isAndroid || Platform.isIOS;
 
-Widget _backdrop({required ImageFilter filter, required Widget child}) =>
-    _grouped
-        ? BackdropFilter.grouped(filter: filter, child: child)
-        : BackdropFilter(filter: filter, child: child);
+Widget _backdrop({required double sigma, required Widget child}) {
+  // 0.0.2: no BackdropFilter at all when there is nothing to blur (the engine
+  // still allocates a save layer for a 0-sigma filter)
+  if (sigma <= 0.01) return child;
+  final filter = ImageFilter.blur(sigmaX: sigma, sigmaY: sigma);
+  return _grouped
+      ? BackdropFilter.grouped(filter: filter, child: child)
+      : BackdropFilter(filter: filter, child: child);
+}
 
 /// YomiHub 0.2.1: blur cost grows with sigma and with the number of glass
 /// panels on screen. Phones with ≤4 cores (typical 2-3 GB devices) and the
@@ -295,9 +331,11 @@ final bool _lowEnd = (Platform.isAndroid && Platform.numberOfProcessors <= 4);
 double _sigma(LiquidGlassConfig cfg, {bool panel = false}) {
   var s = cfg.blur;
   if (_lowEnd) s = s.clamp(0, 8).toDouble();
-  // 0.2.2: lowered for the session when the GPU is overloaded
-  if (YomiPerf.reduceEffects) s = s.clamp(0, 4).toDouble();
-  if (panel && !_grouped) s = (s * 0.6).clamp(0, 12).toDouble();
+  // lowered for the session when frames are too slow (YomiPerf watchdog)
+  if (cfg.perfTier >= 2) return 0;
+  if (YomiPerf.reduceEffects || cfg.perfTier == 1) s = s.clamp(0, 4).toDouble();
+  // desktop (ungrouped) passes read the whole window: cap panels AND bars
+  if (!_grouped) s = (s * 0.6).clamp(0, 12).toDouble();
   return s;
 }
 
@@ -310,6 +348,7 @@ class LiquidGlassPanel extends ConsumerWidget {
 
   /// Show the glass even when the menus area is off (previews).
   final bool force;
+
   const LiquidGlassPanel({
     super.key,
     required this.child,
@@ -343,12 +382,17 @@ class LiquidGlassSurface extends StatelessWidget {
   final double radius;
   final Widget child;
   final BorderRadius? borderRadius;
+
+  /// 0.0.2: inside another glass panel – tint and rim only, no second
+  /// backdrop pass (nested BackdropFilter, audit GLASS_002 §8).
+  final bool nested;
   const LiquidGlassSurface({
     super.key,
     required this.cfg,
     required this.child,
     this.radius = 18,
     this.borderRadius,
+    this.nested = false,
   });
 
   @override
@@ -356,11 +400,11 @@ class LiquidGlassSurface extends StatelessWidget {
     final dark = Theme.of(context).brightness == Brightness.dark;
     final r = borderRadius ?? BorderRadius.circular(radius);
     final k = 0.5 + cfg.frost;
-    final sg = _sigma(cfg, panel: true);
+    final sg = nested ? 0.0 : _sigma(cfg, panel: true);
     return RepaintBoundary(child: ClipRRect(
       borderRadius: r,
       child: _backdrop(
-        filter: ImageFilter.blur(sigmaX: sg, sigmaY: sg),
+        sigma: sg,
         child: DecoratedBox(
           decoration: BoxDecoration(
             borderRadius: r,
@@ -413,11 +457,22 @@ class LiquidGlassBar extends ConsumerWidget {
     if (!on) return child;
     final dark = Theme.of(context).brightness == Brightness.dark;
     final sg = _sigma(cfg);
+    final k = 0.5 + cfg.frost;
     return RepaintBoundary(child: ClipRect(
       child: _backdrop(
-        filter: ImageFilter.blur(sigmaX: sg, sigmaY: sg),
+        sigma: sg,
         child: DecoratedBox(
           decoration: BoxDecoration(
+            // 0.0.2: a light tint so list text scrolling under the bar does
+            // not mix with the tab labels (GLASS_002 §5)
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                Theme.of(context).colorScheme.surface.withValues(alpha: (dark ? 0.35 : 0.45) * k),
+                Theme.of(context).colorScheme.surface.withValues(alpha: (dark ? 0.55 : 0.65) * k),
+              ],
+            ),
             border: Border(
               right: area == 'rail'
                   ? BorderSide(color: _rimColor(dark))
@@ -436,6 +491,19 @@ class LiquidGlassBar extends ConsumerWidget {
     ));
   }
 }
+
+/// 0.0.2: marks pages that sit on [LiquidGlassBackdrop] (the HomeShell tabs):
+/// their Scaffold is transparent so the colour field is actually seen.
+/// Pages pushed on the Navigator are not under it and stay opaque.
+class _BackdropMark extends InheritedWidget {
+  const _BackdropMark({required super.child});
+  @override
+  bool updateShouldNotify(_BackdropMark oldWidget) => false;
+}
+
+/// Scaffold background for a page: transparent on the glass colour field.
+Color? glassPageBackground(BuildContext context) =>
+    context.dependOnInheritedWidgetOfExactType<_BackdropMark>() != null ? Colors.transparent : null;
 
 /// Soft colour field behind a glass screen so the blur has something to
 /// refract. Static (no animation) to stay cheap on old phones.
@@ -477,20 +545,31 @@ class LiquidGlassBackdrop extends ConsumerWidget {
             ),
           ),
         ),
-        child,
+        _BackdropMark(child: child),
       ],
     );
   }
 }
 
 /// Settings: one application-wide switch and shared appearance sliders.
-class LiquidGlassSettings extends ConsumerWidget {
+///
+/// 0.0.2: while a slider is dragged only this widget and its preview are
+/// rebuilt; the value is saved once, when the finger is lifted. Before, every
+/// drag tick wrote Hive and rebuilt the whole app (heavy lag reported).
+class LiquidGlassSettings extends ConsumerStatefulWidget {
   const LiquidGlassSettings({super.key});
+  @override
+  ConsumerState<LiquidGlassSettings> createState() => _LiquidGlassSettingsState();
+}
+
+class _LiquidGlassSettingsState extends ConsumerState<LiquidGlassSettings> {
+  double? _blur, _frost, _radius;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final cfg = ref.watch(liquidGlassProvider);
+  Widget build(BuildContext context) {
+    final saved = ref.watch(liquidGlassProvider);
     final n = ref.read(liquidGlassProvider.notifier);
+    final cfg = saved.copyWith(blur: _blur, frost: _frost, radius: _radius);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -510,7 +589,11 @@ class LiquidGlassSettings extends ConsumerWidget {
               divisions: 12,
               value: cfg.blur.clamp(6, 30),
               label: cfg.blur.round().toString(),
-              onChanged: n.setBlur,
+              onChanged: (v) => setState(() => _blur = v),
+              onChangeEnd: (v) async {
+                await n.setBlur(v);
+                if (mounted) setState(() => _blur = null);
+              },
             ),
           ),
           ListTile(
@@ -520,7 +603,11 @@ class LiquidGlassSettings extends ConsumerWidget {
               max: 1,
               divisions: 10,
               value: cfg.frost.clamp(0, 1),
-              onChanged: n.setFrost,
+              onChanged: (v) => setState(() => _frost = v),
+              onChangeEnd: (v) async {
+                await n.setFrost(v);
+                if (mounted) setState(() => _frost = null);
+              },
             ),
           ),
           ListTile(
@@ -530,22 +617,41 @@ class LiquidGlassSettings extends ConsumerWidget {
               max: 32,
               divisions: 12,
               value: cfg.radius.clamp(8, 32),
-              onChanged: n.setRadius,
+              onChanged: (v) => setState(() => _radius = v),
+              onChangeEnd: (v) async {
+                await n.setRadius(v);
+                if (mounted) setState(() => _radius = null);
+              },
             ),
           ),
-          LiquidGlassPanel(
-            force: true,
-            margin: const EdgeInsets.fromLTRB(16, 4, 16, 12),
-            padding: const EdgeInsets.all(14),
-            child: Row(
-              children: [
-                Expanded(child: Text(tr('Xem trước'))),
-                Switch(value: true, onChanged: (_) {}),
-                const SizedBox(width: 8),
-                FilledButton(onPressed: () {}, child: Text(tr('Nút'))),
-              ],
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+            child: LiquidGlassSurface(
+              cfg: cfg,
+              radius: cfg.radius - 2,
+              // the settings group is already a glass panel
+              nested: saved.onMenus,
+              child: Padding(
+                padding: const EdgeInsets.all(14),
+                child: Material(
+                  type: MaterialType.transparency,
+                  child: Row(
+                    children: [
+                      Expanded(child: Text(tr('Xem trước'))),
+                      Switch(value: true, onChanged: (_) {}),
+                      const SizedBox(width: 8),
+                      FilledButton(onPressed: () {}, child: Text(tr('Nút'))),
+                    ],
+                  ),
+                ),
+              ),
             ),
           ),
+          if (cfg.perfTier > 0)
+            ListTile(
+              leading: const Icon(Icons.speed),
+              subtitle: Text(tr('Máy đang chậm: Yomi-VPN tạm giảm độ mờ để giao diện mượt hơn.')),
+            ),
         ],
       ],
     );

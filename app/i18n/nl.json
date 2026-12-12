@@ -22,5 +22,20 @@
   "Đường đi của ứng dụng": "Route van de app",
   "Địa chỉ IP hiện tại": "Huidig IP-adres",
   "Khi nhà mạng chặn một trang (lỗi TLS/DNS), tiện ích tự thử lại qua Tor – kể cả tiện ích ngoài Phạm vi VPN": "Wanneer de provider een site blokkeert (TLS/DNS-fout), probeert de extensie het opnieuw via Tor – ook extensies buiten het VPN-bereik",
-  "Tự chuyển qua Tor khi trang bị chặn": "Automatisch overschakelen naar Tor wanneer een site wordt geblokkeerd"
+  "Tự chuyển qua Tor khi trang bị chặn": "Automatisch overschakelen naar Tor wanneer een site wordt geblokkeerd",
+  "Tự tải và cài bản mới": "Nieuwe versies automatisch downloaden en installeren",
+  "Tải về, kiểm tra SHA-256 rồi mở trình cài đặt ngay khi có bản mới": "Downloaden, SHA-256 controleren en het installatieprogramma openen zodra er een nieuwe versie is",
+  "Máy đang chậm: Yomi-VPN tạm giảm độ mờ để giao diện mượt hơn.": "Dit apparaat is traag: Yomi-VPN heeft de vervaging tijdelijk verlaagd om de interface soepel te houden.",
+  "Cài đặt ngay": "Nu installeren",
+  "Đo tốc độ": "Snelheidstest",
+  "Đang đo độ trễ…": "Latentie meten…",
+  "Đang đo tải xuống…": "Downloaden meten…",
+  "Đang đo tải lên…": "Uploaden meten…",
+  "Đo qua đường đi của ứng dụng (speed.cloudflare.com)": "Gemeten via de route van de app (speed.cloudflare.com)",
+  "Không đo được tốc độ: {p0}": "Snelheidstest mislukt: {p0}",
+  "Bắt đầu": "Starten",
+  "Độ trễ": "Latentie",
+  "Tải xuống": "Download",
+  "Tải lên": "Upload",
+  "Đo độ trễ từ máy bạn (TCP)": "Latentie meten vanaf dit apparaat (TCP)"
 }

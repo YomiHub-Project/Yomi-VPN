@@ -22,5 +22,20 @@
   "Đường đi của ứng dụng": "Pot aplikacije",
   "Địa chỉ IP hiện tại": "Trenutni naslov IP",
   "Khi nhà mạng chặn một trang (lỗi TLS/DNS), tiện ích tự thử lại qua Tor – kể cả tiện ích ngoài Phạm vi VPN": "Ko ponudnik interneta blokira spletno mesto (napaka TLS/DNS), razširitev poskusi znova prek Tora – tudi razširitve zunaj obsega VPN",
-  "Tự chuyển qua Tor khi trang bị chặn": "Samodejno preklopi na Tor, ko je spletno mesto blokirano"
+  "Tự chuyển qua Tor khi trang bị chặn": "Samodejno preklopi na Tor, ko je spletno mesto blokirano",
+  "Tự tải và cài bản mới": "Samodejno prenesi in namesti nove različice",
+  "Tải về, kiểm tra SHA-256 rồi mở trình cài đặt ngay khi có bản mới": "Prenesi, preveri SHA-256 in odpri namestitveni program takoj, ko izide nova različica",
+  "Máy đang chậm: Yomi-VPN tạm giảm độ mờ để giao diện mượt hơn.": "Ta naprava je počasna: Yomi-VPN je začasno zmanjšal zameglitev za bolj tekoč vmesnik.",
+  "Cài đặt ngay": "Namesti zdaj",
+  "Đo tốc độ": "Preizkus hitrosti",
+  "Đang đo độ trễ…": "Merjenje zakasnitve…",
+  "Đang đo tải xuống…": "Merjenje prenosa…",
+  "Đang đo tải lên…": "Merjenje pošiljanja…",
+  "Đo qua đường đi của ứng dụng (speed.cloudflare.com)": "Izmerjeno prek poti aplikacije (speed.cloudflare.com)",
+  "Không đo được tốc độ: {p0}": "Preizkus hitrosti ni uspel: {p0}",
+  "Bắt đầu": "Začni",
+  "Độ trễ": "Zakasnitev",
+  "Tải xuống": "Prenos",
+  "Tải lên": "Pošiljanje",
+  "Đo độ trễ từ máy bạn (TCP)": "Izmeri zakasnitev s te naprave (TCP)"
 }

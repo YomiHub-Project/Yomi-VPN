@@ -99,9 +99,11 @@ class SettingsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
+      backgroundColor: glassPageBackground(context),
       appBar: AppBar(title: Text(tr('Cài đặt'))),
       body: ListView(
-        padding: const EdgeInsets.only(bottom: 24),
+        // 0.0.2: keep the last rows above the floating Liquid Glass tab bar
+        padding: EdgeInsets.only(bottom: 24 + MediaQuery.paddingOf(context).bottom),
         children: [
           _group(context, ref, tr('Giao diện'), [
             ListTile(
@@ -207,9 +209,13 @@ class _UpdateTileState extends State<_UpdateTile> {
           leading: const Icon(Icons.system_update_alt),
           title: Text(tr('Kiểm tra cập nhật')),
           subtitle: Text(_status()),
-          trailing: u.stage == UpdateStage.available && u.asset != null
-              ? FilledButton(onPressed: () => unawaited(u.downloadAndInstall()), child: Text(tr('Tải và cài đặt')))
-              : null,
+          trailing: switch (u.stage) {
+            UpdateStage.available when u.asset != null =>
+              FilledButton(onPressed: () => unawaited(u.downloadAndInstall()), child: Text(tr('Tải và cài đặt'))),
+            // Android: after allowing "install unknown apps" the user comes back here
+            UpdateStage.ready => FilledButton(onPressed: () => unawaited(u.install()), child: Text(tr('Cài đặt ngay'))),
+            _ => null,
+          },
           onTap: () => unawaited(u.check()),
         ),
         if (u.stage == UpdateStage.downloading)
@@ -225,6 +231,18 @@ class _UpdateTileState extends State<_UpdateTile> {
             await YomiPrefs.set('autoUpdateCheck', v);
             setState(() {});
           },
+        ),
+        SwitchListTile(
+          secondary: const Icon(Icons.download_for_offline_outlined),
+          title: Text(tr('Tự tải và cài bản mới')),
+          subtitle: Text(tr('Tải về, kiểm tra SHA-256 rồi mở trình cài đặt ngay khi có bản mới')),
+          value: UpdateService.autoInstall,
+          onChanged: YomiPrefs.get<bool>('autoUpdateCheck', true)
+              ? (v) async {
+                  await YomiPrefs.set(UpdateService.autoInstallKey, v);
+                  setState(() {});
+                }
+              : null,
         ),
       ],
     );

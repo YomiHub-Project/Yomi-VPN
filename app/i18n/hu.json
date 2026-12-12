@@ -22,5 +22,20 @@
   "Đường đi của ứng dụng": "Alkalmazás útvonala",
   "Địa chỉ IP hiện tại": "Jelenlegi IP-cím",
   "Khi nhà mạng chặn một trang (lỗi TLS/DNS), tiện ích tự thử lại qua Tor – kể cả tiện ích ngoài Phạm vi VPN": "Ha a szolgáltató letilt egy oldalt (TLS/DNS hiba), a bővítmény Toron keresztül újrapróbálja – a VPN hatókörén kívüli bővítményeket is beleértve",
-  "Tự chuyển qua Tor khi trang bị chặn": "Automatikus váltás Torra, ha egy oldal le van tiltva"
+  "Tự chuyển qua Tor khi trang bị chặn": "Automatikus váltás Torra, ha egy oldal le van tiltva",
+  "Tự tải và cài bản mới": "Új verziók automatikus letöltése és telepítése",
+  "Tải về, kiểm tra SHA-256 rồi mở trình cài đặt ngay khi có bản mới": "Letöltés, SHA-256 ellenőrzés és a telepítő megnyitása, amint új verzió jelenik meg",
+  "Máy đang chậm: Yomi-VPN tạm giảm độ mờ để giao diện mượt hơn.": "Az eszköz lassú: a Yomi-VPN átmenetileg csökkentette az elmosást a gördülékeny felület érdekében.",
+  "Cài đặt ngay": "Telepítés most",
+  "Đo tốc độ": "Sebességteszt",
+  "Đang đo độ trễ…": "Késleltetés mérése…",
+  "Đang đo tải xuống…": "Letöltés mérése…",
+  "Đang đo tải lên…": "Feltöltés mérése…",
+  "Đo qua đường đi của ứng dụng (speed.cloudflare.com)": "Az alkalmazás útvonalán mérve (speed.cloudflare.com)",
+  "Không đo được tốc độ: {p0}": "A sebességteszt sikertelen: {p0}",
+  "Bắt đầu": "Indítás",
+  "Độ trễ": "Késleltetés",
+  "Tải xuống": "Letöltés",
+  "Tải lên": "Feltöltés",
+  "Đo độ trễ từ máy bạn (TCP)": "Késleltetés mérése erről az eszközről (TCP)"
 }

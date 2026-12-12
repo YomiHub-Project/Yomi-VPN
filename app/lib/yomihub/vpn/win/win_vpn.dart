@@ -5,6 +5,7 @@ import 'dart:convert';
 import 'dart:ffi';
 import 'dart:io';
 
+import 'package:ffi/ffi.dart';
 import 'package:flutter/services.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
@@ -67,11 +68,17 @@ class WinVpnBackend {
   int _torControl = 0;
   String _torrcExtra = '';
   String torStatus = 'OFF';
+  String _torBootPhase = '';
+  int? _torLastPct;
+  String? _torBridgeOverride;
+  String _torBridgeApplied = '';
   bool warpUp = false;
   bool wgUp = false;
 
   /// '' (none), 'snowflake', 'obfs4', 'meek'
   String torBridge = '';
+
+  void clearTorBridgeOverride() => _torBridgeOverride = null;
 
   Future<dynamic> invoke(String channel, String method, dynamic args) async {
     final a = args is Map ? Map<String, dynamic>.from(args) : <String, dynamic>{};
@@ -90,6 +97,10 @@ class WinVpnBackend {
         return true;
       case 'torStatus':
         return _torInfo();
+      case 'torDiag':
+        return {'bootstrap': _torBootPhase, 'applied': _torBridgeApplied};
+      case 'torBridges':
+        return _applyTorBridges('${a['mode'] ?? ''}', a['lines']);
       case 'torNewIdentity':
         return _torControlCmd(['SIGNAL NEWNYM']);
       case 'torExitNodes':
@@ -372,7 +383,46 @@ class WinVpnBackend {
         'status': torStatus,
         'httpPort': torStatus == 'ON' ? httpPort : 0,
         'socksPort': _torSocks,
+        'bootstrap': torStatus == 'ON' ? '' : _torBootPhase,
+        'bridge': _torBridgeApplied,
       };
+
+  static String _torQuote(String s) =>
+      '"${s.replaceAll('\\', '\\\\').replaceAll('"', '\\"')}"';
+
+  Future<bool> _applyTorBridges(String mode, dynamic rawLines) async {
+    if (!(_tor?.alive ?? false)) {
+      _torBridgeOverride = mode;
+      return true;
+    }
+    if (mode.isEmpty) {
+      final ok = await _torControlCmd(['SETCONF UseBridges=0']);
+      if (ok) {
+        _torBridgeApplied = '';
+        _emit('yomihub/vpn', 'torBridge', '');
+      }
+      return ok;
+    }
+    List<String> lines = const [];
+    if (rawLines is Map && rawLines[mode] is List) {
+      lines = [for (final e in rawLines[mode] as List) '$e'];
+    }
+    if (lines.isEmpty) lines = await _bridgeLines(mode);
+    final lyre = p.join(_bin, 'tor', 'pluggable_transports', 'lyrebird.exe');
+    if (lines.isEmpty || !File(lyre).existsSync()) return false;
+    final plugin = _torQuote(
+      'meek_lite,obfs2,obfs3,obfs4,scramblesuit,webtunnel,snowflake exec ${WinProc.shortPath(lyre)}',
+    );
+    final bridges = lines.map((l) => 'Bridge=${_torQuote(l)}').join(' ');
+    final ok = await _torControlCmd(['SETCONF ClientTransportPlugin=$plugin $bridges UseBridges=1']);
+    if (ok) {
+      _torBridgeApplied = mode;
+      _emit('yomihub/vpn', 'torBridge', mode);
+    } else {
+      _emit('yomihub/vpn', 'torBridgeError', '$mode: SETCONF rejected');
+    }
+    return ok;
+  }
 
   /// Bridge lines shipped with the Tor Expert Bundle (pt_config.json).
   Future<List<String>> _bridgeLines(String kind) async {
@@ -391,7 +441,11 @@ class WinVpnBackend {
       throw PlatformException(code: 'tor', message: tr('Thiếu yomihub_bin\\tor\\tor.exe – hãy giải nén lại đầy đủ gói YomiHub cho Windows.'));
     }
     torStatus = 'STARTING';
+    _torBootPhase = '';
+    _torLastPct = 0;
+    _torBridgeApplied = '';
     _emit('yomihub/vpn', 'torStatus', torStatus);
+    _emit('yomihub/vpn', 'torBootstrap', 0);
     final dir = await _dataDir();
     final data = Directory(p.join(dir.path, 'tor_data'));
     await data.create(recursive: true);
@@ -409,10 +463,12 @@ class WinVpnBackend {
     if (File(geo).existsSync()) b.writeln('GeoIPFile ${WinProc.shortPath(geo)}');
     final geo6 = p.join(_bin, 'tor', 'geoip6');
     if (File(geo6).existsSync()) b.writeln('GeoIPv6File ${WinProc.shortPath(geo6)}');
-    if (torBridge.isNotEmpty) {
+    final activeBridge = _torBridgeOverride ?? torBridge;
+    if (activeBridge.isNotEmpty) {
       final lyre = p.join(_bin, 'tor', 'pluggable_transports', 'lyrebird.exe');
-      final lines = await _bridgeLines(torBridge);
+      final lines = await _bridgeLines(activeBridge);
       if (File(lyre).existsSync() && lines.isNotEmpty) {
+        _torBridgeApplied = activeBridge;
         b
           ..writeln('UseBridges 1')
           ..writeln('ClientTransportPlugin meek_lite,obfs2,obfs3,obfs4,scramblesuit,webtunnel,snowflake exec ${WinProc.shortPath(lyre)}');
@@ -428,15 +484,27 @@ class WinVpnBackend {
     _tor = proc;
     final done = Completer<bool>();
     late final StreamSubscription sub;
+    final bootRe = RegExp(r'Bootstrapped (\d+)%(?:\s*\([^)]*\))?:\s*(.*)');
     sub = proc.lines.listen((l) {
-      final m = RegExp(r'Bootstrapped (\d+)%').firstMatch(l);
-      if (m != null && m.group(1) == '100' && !done.isCompleted) done.complete(true);
+      final m = bootRe.firstMatch(l);
+      if (m != null) {
+        final pct = int.tryParse(m.group(1)!);
+        final sum = (m.group(2) ?? '').trim().replaceAll('"', "'");
+        if (pct != null) {
+          _torBootPhase = 'NOTICE BOOTSTRAP PROGRESS=$pct SUMMARY="$sum"';
+          if (pct != _torLastPct) {
+            _torLastPct = pct;
+            _emit('yomihub/vpn', 'torBootstrap', pct);
+          }
+          if (pct == 100 && !done.isCompleted) done.complete(true);
+        }
+      }
       if (l.contains('[err]') && !done.isCompleted) done.complete(false);
     }, onDone: () {
       if (!done.isCompleted) done.complete(false);
     });
-    // Bridges (Snowflake) can take a few minutes on slow networks.
-    final ok = await done.future.timeout(Duration(seconds: torBridge.isEmpty ? 120 : 240), onTimeout: () => false);
+    // Bridges (Snowflake) and fallback chains can take a few minutes on slow networks.
+    final ok = await done.future.timeout(Duration(seconds: activeBridge.isEmpty ? 120 : 280), onTimeout: () => false);
     await sub.cancel();
     if (!ok) {
       final last = proc.log.reversed.take(6).toList().reversed.join('\n');
@@ -449,6 +517,7 @@ class WinVpnBackend {
     // Local HTTP proxy in front of Tor's SOCKS port (plain HTTP and CONNECT).
     await _xrayStart(bridgeConfig(Uri.parse('socks5://127.0.0.1:$_torSocks')), 'tor');
     torStatus = 'ON';
+    _torBridgeOverride = null;
     _emit('yomihub/vpn', 'torStatus', torStatus);
     _watchTor(proc);
     return _torInfo();
@@ -464,7 +533,11 @@ class WinVpnBackend {
         t.cancel();
         _tor = null;
         torStatus = 'OFF';
+        _torBootPhase = '';
+        _torLastPct = null;
+        _torBridgeApplied = '';
         if (_xrayFor == 'tor') unawaited(_xrayStop());
+        _emit('yomihub/vpn', 'torBootstrap', null);
         _emit('yomihub/vpn', 'torStatus', torStatus);
       }
     });
@@ -473,9 +546,14 @@ class WinVpnBackend {
   Future<void> _torStop() async {
     final t = _tor;
     _tor = null;
+    _torBootPhase = '';
+    _torLastPct = null;
+    _torBridgeOverride = null;
+    _torBridgeApplied = '';
     if (_xrayFor == 'tor') await _xrayStop();
     await t?.kill();
     torStatus = 'OFF';
+    _emit('yomihub/vpn', 'torBootstrap', null);
     _emit('yomihub/vpn', 'torStatus', torStatus);
   }
 
@@ -506,7 +584,22 @@ class WinVpnBackend {
 
   // ───────────── OpenVPN (OpenVPN GUI) ─────────────
 
-  static String? openVpnGui() {
+  static String? _openVpnGuiCache;
+  static DateTime? _openVpnGuiAt;
+
+  static void resetOpenVpnGuiCache() {
+    _openVpnGuiCache = null;
+    _openVpnGuiAt = null;
+  }
+
+  static String? openVpnGui({bool refresh = false}) {
+    final now = DateTime.now();
+    if (!refresh &&
+        _openVpnGuiAt != null &&
+        now.difference(_openVpnGuiAt!) < const Duration(seconds: 30)) {
+      return _openVpnGuiCache;
+    }
+    String? found;
     for (final base in [
       Platform.environment['ProgramFiles'],
       Platform.environment['ProgramW6432'],
@@ -514,9 +607,14 @@ class WinVpnBackend {
     ]) {
       if (base == null) continue;
       final f = File(p.join(base, 'OpenVPN', 'bin', 'openvpn-gui.exe'));
-      if (f.existsSync()) return f.path;
+      if (f.existsSync()) {
+        found = f.path;
+        break;
+      }
     }
-    return null;
+    _openVpnGuiCache = found;
+    _openVpnGuiAt = now;
+    return found;
   }
 
   static String get _ovpnHome => p.join(Platform.environment['USERPROFILE'] ?? '', 'OpenVPN');
@@ -524,7 +622,7 @@ class WinVpnBackend {
   Timer? _ovpnPoll;
 
   Future<bool> _ovpnUp(Map<String, dynamic> a) async {
-    final gui = openVpnGui();
+    final gui = openVpnGui(refresh: _openVpnGuiCache == null);
     if (gui == null) {
       throw PlatformException(
         code: 'ovpn',
@@ -629,16 +727,41 @@ class WinVpnBackend {
     if (hostPort == _activeSystemProxy) return;
     final backup = await _savedProxyFile;
     if (hostPort != null) {
-      if (!backup.existsSync()) {
-        await backup.writeAsString(jsonEncode({
-          'enable': await _regQuery('ProxyEnable'),
-          'server': await _regQuery('ProxyServer'),
-          'override': await _regQuery('ProxyOverride'),
-        }));
+      final needBackup = !await backup.exists();
+      try {
+        String? en, srv, ovr;
+        _WinReg.withInetKey(
+          needBackup ? (_WinReg.keyQueryValue | _WinReg.keySetValue) : _WinReg.keySetValue,
+          (hKey) {
+            if (needBackup) {
+              en = _WinReg.query(hKey, 'ProxyEnable');
+              srv = _WinReg.query(hKey, 'ProxyServer');
+              ovr = _WinReg.query(hKey, 'ProxyOverride');
+            }
+            _WinReg.setDword(hKey, 'ProxyEnable', 1);
+            _WinReg.setString(hKey, 'ProxyServer', hostPort);
+            _WinReg.setString(hKey, 'ProxyOverride', '<local>;localhost;127.*;10.*;192.168.*');
+          },
+        );
+        if (needBackup) {
+          await backup.writeAsString(jsonEncode({
+            'enable': en,
+            'server': srv,
+            'override': ovr,
+          }));
+        }
+      } catch (_) {
+        if (needBackup) {
+          await backup.writeAsString(jsonEncode({
+            'enable': await _regQuery('ProxyEnable'),
+            'server': await _regQuery('ProxyServer'),
+            'override': await _regQuery('ProxyOverride'),
+          }));
+        }
+        await _regSet('ProxyEnable', 'REG_DWORD', '1');
+        await _regSet('ProxyServer', 'REG_SZ', hostPort);
+        await _regSet('ProxyOverride', 'REG_SZ', '<local>;localhost;127.*;10.*;192.168.*');
       }
-      await _regSet('ProxyEnable', 'REG_DWORD', '1');
-      await _regSet('ProxyServer', 'REG_SZ', hostPort);
-      await _regSet('ProxyOverride', 'REG_SZ', '<local>;localhost;127.*;10.*;192.168.*');
       _activeSystemProxy = hostPort;
     } else {
       await restoreSystemProxy();
@@ -650,16 +773,29 @@ class WinVpnBackend {
   /// run at start-up, in case YomiHub was killed while "whole device" was on).
   Future<void> restoreSystemProxy() async {
     final backup = await _savedProxyFile;
-    if (!backup.existsSync()) {
+    if (!await backup.exists()) {
       _activeSystemProxy = null;
       return;
     }
     try {
       final j = jsonDecode(await backup.readAsString()) as Map;
       final en = '${j['enable'] ?? '0x0'}';
-      await _regSet('ProxyEnable', 'REG_DWORD', en.contains('1') ? '1' : '0');
-      j['server'] == null ? await _regDelete('ProxyServer') : await _regSet('ProxyServer', 'REG_SZ', '${j['server']}');
-      j['override'] == null ? await _regDelete('ProxyOverride') : await _regSet('ProxyOverride', 'REG_SZ', '${j['override']}');
+      final enableVal = en.contains('1') ? 1 : 0;
+      try {
+        _WinReg.withInetKey(_WinReg.keySetValue, (hKey) {
+          _WinReg.setDword(hKey, 'ProxyEnable', enableVal);
+          j['server'] == null
+              ? _WinReg.deleteValue(hKey, 'ProxyServer')
+              : _WinReg.setString(hKey, 'ProxyServer', '${j['server']}');
+          j['override'] == null
+              ? _WinReg.deleteValue(hKey, 'ProxyOverride')
+              : _WinReg.setString(hKey, 'ProxyOverride', '${j['override']}');
+        });
+      } catch (_) {
+        await _regSet('ProxyEnable', 'REG_DWORD', '$enableVal');
+        j['server'] == null ? await _regDelete('ProxyServer') : await _regSet('ProxyServer', 'REG_SZ', '${j['server']}');
+        j['override'] == null ? await _regDelete('ProxyOverride') : await _regSet('ProxyOverride', 'REG_SZ', '${j['override']}');
+      }
     } catch (_) {}
     try {
       await backup.delete();
@@ -668,18 +804,161 @@ class WinVpnBackend {
     _notifyInternetSettings();
   }
 
+  static int Function(Pointer, int, Pointer, int)? _internetSetOptionW;
+
   void _notifyInternetSettings() {
     try {
-      final wininet = DynamicLibrary.open('wininet.dll');
-      final setOption = wininet.lookupFunction<Int32 Function(Pointer, Uint32, Pointer, Uint32), int Function(Pointer, int, Pointer, int)>(
-        'InternetSetOptionW',
-      );
-      setOption(nullptr, 39 /*INTERNET_OPTION_SETTINGS_CHANGED*/, nullptr, 0);
-      setOption(nullptr, 37 /*INTERNET_OPTION_REFRESH*/, nullptr, 0);
+      _internetSetOptionW ??= DynamicLibrary.open('wininet.dll').lookupFunction<
+          Int32 Function(Pointer, Uint32, Pointer, Uint32),
+          int Function(Pointer, int, Pointer, int)>('InternetSetOptionW');
+      _internetSetOptionW!(nullptr, 39 /*INTERNET_OPTION_SETTINGS_CHANGED*/, nullptr, 0);
+      _internetSetOptionW!(nullptr, 37 /*INTERNET_OPTION_REFRESH*/, nullptr, 0);
     } catch (_) {}
   }
 
   bool get systemProxyActive => _activeSystemProxy != null;
+}
+
+/// Direct Windows Registry API (`advapi32.dll`) for
+/// `HKCU\Software\Microsoft\Windows\CurrentVersion\Internet Settings`.
+class _WinReg {
+  static const _hkcu = -2147483647; // (HKEY)(LONG)0x80000001
+  static const keyQueryValue = 0x0001;
+  static const keySetValue = 0x0002;
+  static const _regSz = 1;
+  static const _regExpandSz = 2;
+  static const _regDword = 4;
+  static const _errSuccess = 0;
+  static const _errFileNotFound = 2;
+  static const _errMoreData = 234;
+  static const _inetSubKey = r'Software\Microsoft\Windows\CurrentVersion\Internet Settings';
+
+  static DynamicLibrary? _advapi;
+  static int Function(int, Pointer<Utf16>, int, int, Pointer<IntPtr>)? _regOpenKeyExW;
+  static int Function(int, Pointer<Utf16>, Pointer<Uint32>, Pointer<Uint32>, Pointer<Uint8>, Pointer<Uint32>)?
+      _regQueryValueExW;
+  static int Function(int, Pointer<Utf16>, int, int, Pointer<Uint8>, int)? _regSetValueExW;
+  static int Function(int, Pointer<Utf16>)? _regDeleteValueW;
+  static int Function(int)? _regCloseKey;
+
+  static void _ensure() {
+    if (_advapi != null) return;
+    final dll = DynamicLibrary.open('advapi32.dll');
+    _regOpenKeyExW = dll.lookupFunction<
+        Int32 Function(IntPtr, Pointer<Utf16>, Uint32, Uint32, Pointer<IntPtr>),
+        int Function(int, Pointer<Utf16>, int, int, Pointer<IntPtr>)>('RegOpenKeyExW');
+    _regQueryValueExW = dll.lookupFunction<
+        Int32 Function(IntPtr, Pointer<Utf16>, Pointer<Uint32>, Pointer<Uint32>, Pointer<Uint8>, Pointer<Uint32>),
+        int Function(int, Pointer<Utf16>, Pointer<Uint32>, Pointer<Uint32>, Pointer<Uint8>, Pointer<Uint32>)>(
+      'RegQueryValueExW',
+    );
+    _regSetValueExW = dll.lookupFunction<
+        Int32 Function(IntPtr, Pointer<Utf16>, Uint32, Uint32, Pointer<Uint8>, Uint32),
+        int Function(int, Pointer<Utf16>, int, int, Pointer<Uint8>, int)>('RegSetValueExW');
+    _regDeleteValueW = dll.lookupFunction<
+        Int32 Function(IntPtr, Pointer<Utf16>),
+        int Function(int, Pointer<Utf16>)>('RegDeleteValueW');
+    _regCloseKey = dll.lookupFunction<Int32 Function(IntPtr), int Function(int)>('RegCloseKey');
+    _advapi = dll;
+  }
+
+  static T withInetKey<T>(int access, T Function(int hKey) fn) {
+    _ensure();
+    final subKey = _inetSubKey.toNativeUtf16();
+    final hKeyPtr = calloc<IntPtr>();
+    try {
+      final rc = _regOpenKeyExW!(_hkcu, subKey, 0, access, hKeyPtr);
+      if (rc != _errSuccess) throw StateError('RegOpenKeyExW failed: $rc');
+      final hKey = hKeyPtr.value;
+      try {
+        return fn(hKey);
+      } finally {
+        _regCloseKey!(hKey);
+      }
+    } finally {
+      calloc.free(subKey);
+      calloc.free(hKeyPtr);
+    }
+  }
+
+  static String? query(int hKey, String name) {
+    final namePtr = name.toNativeUtf16();
+    final typePtr = calloc<Uint32>();
+    final sizePtr = calloc<Uint32>();
+    Pointer<Uint8>? dataPtr;
+    try {
+      sizePtr.value = 512;
+      dataPtr = calloc<Uint8>(512);
+      var rc = _regQueryValueExW!(hKey, namePtr, nullptr, typePtr, dataPtr, sizePtr);
+      if (rc == _errMoreData) {
+        final needed = sizePtr.value;
+        calloc.free(dataPtr);
+        dataPtr = calloc<Uint8>(needed + 2);
+        sizePtr.value = needed + 2;
+        rc = _regQueryValueExW!(hKey, namePtr, nullptr, typePtr, dataPtr, sizePtr);
+      }
+      if (rc == _errFileNotFound) return null;
+      if (rc != _errSuccess) throw StateError('RegQueryValueExW($name) failed: $rc');
+      final type = typePtr.value;
+      final bytes = sizePtr.value;
+      if (type == _regDword && bytes >= 4) {
+        return '0x${dataPtr.cast<Uint32>().value.toRadixString(16)}';
+      }
+      if (type == _regSz || type == _regExpandSz) {
+        if (bytes == 0) return '';
+        final u16 = dataPtr.cast<Uint16>();
+        var len = bytes ~/ 2;
+        while (len > 0 && u16[len - 1] == 0) {
+          len--;
+        }
+        return String.fromCharCodes(u16.asTypedList(len));
+      }
+      return null;
+    } finally {
+      calloc.free(namePtr);
+      calloc.free(typePtr);
+      calloc.free(sizePtr);
+      if (dataPtr != null) calloc.free(dataPtr);
+    }
+  }
+
+  static void setDword(int hKey, String name, int value) {
+    final namePtr = name.toNativeUtf16();
+    final valPtr = calloc<Uint32>();
+    try {
+      valPtr.value = value;
+      final rc = _regSetValueExW!(hKey, namePtr, 0, _regDword, valPtr.cast<Uint8>(), 4);
+      if (rc != _errSuccess) throw StateError('RegSetValueExW($name) failed: $rc');
+    } finally {
+      calloc.free(namePtr);
+      calloc.free(valPtr);
+    }
+  }
+
+  static void setString(int hKey, String name, String value) {
+    final namePtr = name.toNativeUtf16();
+    final valPtr = value.toNativeUtf16();
+    try {
+      final byteLen = (value.length + 1) * 2;
+      final rc = _regSetValueExW!(hKey, namePtr, 0, _regSz, valPtr.cast<Uint8>(), byteLen);
+      if (rc != _errSuccess) throw StateError('RegSetValueExW($name) failed: $rc');
+    } finally {
+      calloc.free(namePtr);
+      calloc.free(valPtr);
+    }
+  }
+
+  static void deleteValue(int hKey, String name) {
+    final namePtr = name.toNativeUtf16();
+    try {
+      final rc = _regDeleteValueW!(hKey, namePtr);
+      if (rc != _errSuccess && rc != _errFileNotFound) {
+        throw StateError('RegDeleteValueW($name) failed: $rc');
+      }
+    } finally {
+      calloc.free(namePtr);
+    }
+  }
 }
 
 /// Same API as [MethodChannel] for the VPN code: Android talks to the

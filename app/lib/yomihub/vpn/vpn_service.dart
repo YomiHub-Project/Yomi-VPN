@@ -154,6 +154,30 @@ class YomiVpnService extends ChangeNotifier {
 
   String torStatus = 'OFF';
 
+  int? _torBootstrap;
+  int _torBootstrapNotified = -1;
+
+  /// Tor bootstrap progress (0..100) while starting/running when reported by
+  /// the backend, or null when Tor is not running / progress is unavailable.
+  int? get torBootstrap => _torBootstrap;
+
+  void _setTorBootstrap(int? pct) {
+    final next = pct?.clamp(0, 100);
+    if (next == _torBootstrap) return;
+    _torBootstrap = next;
+    if (next == null) {
+      _torBootstrapNotified = -1;
+      notifyListeners();
+      return;
+    }
+    if (next == 100 ||
+        _torBootstrapNotified < 0 ||
+        (next - _torBootstrapNotified).abs() >= 5) {
+      _torBootstrapNotified = next;
+      notifyListeners();
+    }
+  }
+
   /// 0.1.6: Tor tunnel for other apps / the whole device is up.
   bool torVpnUp = false;
   String? _torVpnError;
@@ -205,6 +229,7 @@ class YomiVpnService extends ChangeNotifier {
 
   Future<void> setTorBridge(String v) async {
     WinVpnBackend.instance.torBridge = v;
+    WinVpnBackend.instance.clearTorBridgeOverride();
     await _put('torBridge', v);
     if (Platform.isAndroid) {
       // applied live over the control port – no restart
@@ -255,7 +280,7 @@ class YomiVpnService extends ChangeNotifier {
 
   void _startTorStallWatch(int generation) {
     final id = ++_torWatchId;
-    if (!Platform.isAndroid || !torBridgeFallback || !TorBridgeFallback.appliesTo(torBridge)) return;
+    if (!supported || !torBridgeFallback || !TorBridgeFallback.appliesTo(torBridge)) return;
     unawaited(_torStallWatch(generation, id));
   }
 
@@ -274,7 +299,12 @@ class YomiVpnService extends ChangeNotifier {
       );
       await _applyTorFallback(lastGood);
     }
-    bool live() => id == _torWatchId && generation == _torGeneration && YomiVpnState.torEnabled && torBridge == chosen;
+    bool live() =>
+        id == _torWatchId &&
+        generation == _torGeneration &&
+        YomiVpnState.torEnabled &&
+        torBridge == chosen &&
+        !(Platform.isWindows && _pendingTorStart == null && !YomiVpnState.torRunning && torStatus == 'OFF');
     while (live() && !tracker.finished) {
       await Future.delayed(torWatchInterval);
       if (!live()) return;
@@ -370,7 +400,7 @@ class YomiVpnService extends ChangeNotifier {
   }
 
   Future<void> _sendTorBridges() async {
-    if (!Platform.isAndroid) return;
+    if (!supported) return;
     try {
       if (_ptBridges == null) {
         final j = jsonDecode(await rootBundle.loadString('assets/yomihub_vpn/tor_pt_config.json')) as Map;
@@ -379,7 +409,9 @@ class YomiVpnService extends ChangeNotifier {
             '${e.key}'.replaceAll('-azure', ''): [for (final l in e.value as List) '$l'],
         };
       }
-      await _channel.invokeMethod('torBridges', {'mode': torBridge, 'lines': _ptBridges});
+      if (Platform.isAndroid) {
+        await _channel.invokeMethod('torBridges', {'mode': torBridge, 'lines': _ptBridges});
+      }
     } catch (e) {
       AppLogger.log('[VPN] Không nạp được danh sách cầu nối Tor: $e', logLevel: LogLevel.warning);
     }
@@ -440,18 +472,42 @@ class YomiVpnService extends ChangeNotifier {
   bool get webViewNeedsRestart =>
       Platform.isWindows && windowsWebViewProxyArg() != webViewProxyAtStart;
 
+  String? _lastWinSystemProxy;
+  Future<void> _winProxyLock = Future.value();
+
   /// Windows "Toàn bộ máy tính": system proxy → the local Xray front while a
   /// proxy-type service is up; restored otherwise.
-  Future<void> applyWindowsSystemProxy() async {
-    if (!Platform.isWindows) return;
+  Future<void> applyWindowsSystemProxy() {
+    if (!Platform.isWindows) return Future.value();
     final b = WinVpnBackend.instance;
     final up = b.xrayRunning && b.xrayPurpose.isNotEmpty;
-    final want = warpMode == WarpMode.device && up;
-    try {
-      await b.setSystemProxy(want ? '127.0.0.1:${WinVpnBackend.httpPort}' : null);
-    } catch (e) {
-      lastError = tr('Không đặt được proxy hệ thống: {p0}', {'p0': e});
+    final target = (warpMode == WarpMode.device && up)
+        ? '127.0.0.1:${WinVpnBackend.httpPort}'
+        : null;
+    if (target == _lastWinSystemProxy &&
+        b.systemProxyActive == (target != null)) {
+      return _winProxyLock;
     }
+    final prev = _winProxyLock;
+    final next = () async {
+      await prev;
+      final curUp = b.xrayRunning && b.xrayPurpose.isNotEmpty;
+      final curTarget = (warpMode == WarpMode.device && curUp)
+          ? '127.0.0.1:${WinVpnBackend.httpPort}'
+          : null;
+      if (curTarget == _lastWinSystemProxy &&
+          b.systemProxyActive == (curTarget != null)) {
+        return;
+      }
+      try {
+        await b.setSystemProxy(curTarget);
+        _lastWinSystemProxy = curTarget;
+      } catch (e) {
+        lastError = tr('Không đặt được proxy hệ thống: {p0}', {'p0': e});
+      }
+    }();
+    _winProxyLock = next;
+    return next;
   }
 
   /// Windows: the custom proxy also gets a local front (WebView2 / system
@@ -496,15 +552,26 @@ class YomiVpnService extends ChangeNotifier {
     YomiMes.setJvmProxy(p);
   }
 
-  Future<void> init() async {
+  Future<void>? _initFuture;
+
+  void _onTunnelsChanged() {
+    _syncJvmProxy();
+    unawaited(_applyBrowserProxy());
+    unawaited(applyWindowsSystemProxy());
+    notifyListeners();
+  }
+
+  Future<void> init() {
+    if (_box != null) return Future.value();
+    return _initFuture ??= _doInit().whenComplete(() {
+      if (_box == null) _initFuture = null;
+    });
+  }
+
+  Future<void> _doInit() async {
     if (_box != null) return;
     addListener(_syncJvmProxy);
-    YomiTunnels.instance.addListener(() {
-      _syncJvmProxy();
-      _applyBrowserProxy();
-      applyWindowsSystemProxy();
-      notifyListeners();
-    });
+    YomiTunnels.instance.addListener(_onTunnelsChanged);
     YomiTunnels.bypassProvider = tunnelBypass;
     YomiTunnels.wireguardScope = wireguardScoped;
     unawaited(YomiTunnels.instance.init());
@@ -545,14 +612,21 @@ class YomiVpnService extends ChangeNotifier {
           if (torStatus == 'OFF') {
             YomiVpnState.torRunning = false;
             YomiVpnState.bump();
-          } else if (torStatus == 'ON' && YomiVpnState.torEnabled && !YomiVpnState.torRunning) {
-            // 0.4.4: Tor often finishes bootstrapping after torStart gave up
-            // (90 s). Before, the late "ON" only changed the label: routing
-            // stayed on the kill switch (127.0.0.1:9) and every source failed
-            // with "Connection refused" (logs 1.txt 29/10) until restart.
-            unawaited(_onTorLateOn());
+            _setTorBootstrap(null);
+          } else if (torStatus == 'ON') {
+            if (_torBootstrap != null) _setTorBootstrap(100);
+            if (YomiVpnState.torEnabled && !YomiVpnState.torRunning) {
+              // 0.4.4: Tor often finishes bootstrapping after torStart gave up
+              // (90 s). Before, the late "ON" only changed the label: routing
+              // stayed on the kill switch (127.0.0.1:9) and every source failed
+              // with "Connection refused" (logs 1.txt 29/10) until restart.
+              unawaited(_onTorLateOn());
+            }
           }
           notifyListeners();
+        case 'torBootstrap':
+          final pct = (call.arguments as num?)?.toInt();
+          _setTorBootstrap(YomiVpnState.torEnabled ? pct : null);
         case 'torBridge':
           torBridgeActive = '${call.arguments}';
           // fixed mode = chosen by the user; "auto" = tor was blocked;
@@ -779,6 +853,7 @@ class YomiVpnService extends ChangeNotifier {
   Future<void> _startTor(int generation) async {
     if (!supported) return;
     torStatus = 'STARTING';
+    if (Platform.isWindows) _setTorBootstrap(0);
     notifyListeners();
     try {
       if (Platform.isWindows && WinVpnBackend.instance.xrayPurpose == 'proxy') {
@@ -799,6 +874,8 @@ class YomiVpnService extends ChangeNotifier {
       YomiVpnState.torSocksPort = (info['socksPort'] as num?)?.toInt() ?? 0;
       torStatus = '${info['status']}';
       YomiVpnState.torRunning = torStatus == 'ON' && YomiVpnState.torHttpPort > 0;
+      if (YomiVpnState.torRunning && _torBootstrap != null) _setTorBootstrap(100);
+      if (torStatus == 'OFF') _setTorBootstrap(null);
       // 0.4.4: say where tor stopped ("Bootstrapped 45%: …") so blocked
       // networks can be told apart from a slow first start.
       final boot = '${info['bootstrap'] ?? ''}';
@@ -827,6 +904,7 @@ class YomiVpnService extends ChangeNotifier {
       lastError = e is PlatformException ? (e.message ?? e.code) : '$e';
       torStatus = 'OFF';
       YomiVpnState.torRunning = false;
+      _setTorBootstrap(null);
     }
     YomiVpnState.bump();
     await _applyBrowserProxy();
@@ -878,6 +956,7 @@ class YomiVpnService extends ChangeNotifier {
     torStatus = 'OFF';
     YomiVpnState.torRunning = false;
     YomiVpnState.bump();
+    _setTorBootstrap(null);
     notifyListeners();
     try {
       await _channel.invokeMethod('torVpnStop');
@@ -1130,6 +1209,10 @@ class YomiVpnService extends ChangeNotifier {
   // ── 0.5.9: Cloudflare solve on the extension's route ──
   Future<void> _webViewRouteLock = Future.value();
 
+  // '' = cleared (default at startup); null = dirty/unknown (force re-apply)
+  String? _appliedBrowserProxy = '';
+  Future<void> _browserProxyLock = Future.value();
+
   /// Runs [body] (a Cloudflare solve) with the in-app WebView temporarily on
   /// [route] ('' / null = direct), then restores the WebView setting.
   /// `cf_clearance` is bound to the solving IP: log 18/11 showed CBHentai,
@@ -1142,6 +1225,7 @@ class YomiVpnService extends ChangeNotifier {
     _webViewRouteLock = done.future;
     await prev;
     try {
+      _appliedBrowserProxy = null;
       try {
         final pc = ProxyController.instance();
         if (route == null || route.isEmpty) {
@@ -1158,47 +1242,55 @@ class YomiVpnService extends ChangeNotifier {
       } catch (_) {}
       return await body();
     } finally {
+      _appliedBrowserProxy = null;
       await _applyBrowserProxy();
       done.complete();
     }
   }
 
-  Future<void> _applyBrowserProxy() async {
+  String _desiredBrowserProxyRule() {
+    final want = _browserForeground ? YomiVpnState.scopeBrowser : YomiVpnState.scopeWebView;
+    final useTor = want && YomiVpnState.torEnabled && YomiVpnState.torRunning;
+    final useXray = want && !useTor && YomiVpnState.xrayRunning;
+    final useProxy = want && !useTor && !useXray && YomiVpnState.proxyEnabled && YomiVpnState.proxyUrl.isNotEmpty;
+    if (useXray) return '127.0.0.1:${YomiVpnState.xrayHttpPort}';
+    if (useTor) return '127.0.0.1:${YomiVpnState.torHttpPort}';
+    if (useProxy) {
+      final u = Uri.parse(YomiVpnState.proxyUrl);
+      return u.scheme.startsWith('socks') ? 'socks5://${u.host}:${u.port}' : '${u.host}:${u.port}';
+    }
+    return '';
+  }
+
+  Future<void> _applyBrowserProxy() {
     // Windows: WebView2 takes its proxy when YomiHub starts (see
     // windowsWebViewProxyArg); the VPN screen asks for a restart.
-    if (!Platform.isAndroid) return;
-    try {
-      final pc = ProxyController.instance();
-      final want = _browserForeground ? YomiVpnState.scopeBrowser : YomiVpnState.scopeWebView;
-      final useTor = want && YomiVpnState.torEnabled && YomiVpnState.torRunning;
-      final useXray = want && !useTor && YomiVpnState.xrayRunning;
-      final useProxy = want && !useTor && !useXray && YomiVpnState.proxyEnabled && YomiVpnState.proxyUrl.isNotEmpty;
-      if (useXray) {
-        await pc.setProxyOverride(
-          settings: ProxySettings(
-            proxyRules: [ProxyRule(url: '127.0.0.1:${YomiVpnState.xrayHttpPort}')],
-            bypassRules: ['localhost', '127.0.0.1'],
-          ),
-        );
-      } else if (useTor) {
-        await pc.setProxyOverride(
-          settings: ProxySettings(
-            proxyRules: [ProxyRule(url: '127.0.0.1:${YomiVpnState.torHttpPort}')],
-            bypassRules: ['localhost', '127.0.0.1'],
-          ),
-        );
-      } else if (useProxy) {
-        final u = Uri.parse(YomiVpnState.proxyUrl);
-        await pc.setProxyOverride(
-          settings: ProxySettings(
-            proxyRules: [ProxyRule(url: u.scheme.startsWith('socks') ? 'socks5://${u.host}:${u.port}' : '${u.host}:${u.port}')],
-            bypassRules: ['localhost', '127.0.0.1'],
-          ),
-        );
-      } else {
-        await pc.clearProxyOverride();
-      }
-    } catch (_) {}
+    if (!Platform.isAndroid) return Future.value();
+    if (_desiredBrowserProxyRule() == _appliedBrowserProxy) {
+      return _browserProxyLock;
+    }
+    final prev = _browserProxyLock;
+    final next = () async {
+      await prev;
+      final rule = _desiredBrowserProxyRule();
+      if (rule == _appliedBrowserProxy) return;
+      try {
+        final pc = ProxyController.instance();
+        if (rule.isEmpty) {
+          await pc.clearProxyOverride();
+        } else {
+          await pc.setProxyOverride(
+            settings: ProxySettings(
+              proxyRules: [ProxyRule(url: rule)],
+              bypassRules: ['localhost', '127.0.0.1'],
+            ),
+          );
+        }
+        _appliedBrowserProxy = rule;
+      } catch (_) {}
+    }();
+    _browserProxyLock = next;
+    return next;
   }
 
   // ───────────── WARP ─────────────

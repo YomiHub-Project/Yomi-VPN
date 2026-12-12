@@ -171,7 +171,8 @@ const int kMaxAttempt = 2;
 const UINT kTickMs = 4000;
 const int kFirstCheckTick = 3;   // 12 s after start
 const int kBlankChecksNeeded = 3;  // 12 s, 16 s, 20 s
-const int kLastTick = 45;        // stop watching after 3 minutes
+const int kMaxHiddenChecks = 4;    // stop early if hidden/minimised 4 times in a row
+const int kLastTick = 12;          // stop watching after 48 s
 
 struct State {
   int attempt = 0;        // which row of the table above is active
@@ -184,6 +185,7 @@ struct State {
   UINT_PTR timer = 0;
   int tick = 0;
   int blank_checks = 0;
+  int hidden_checks = 0;
   int blank_count = 0;    // persisted: how many launches ended blank
   bool done = false;
 };
@@ -484,12 +486,14 @@ void CALLBACK OnTick(HWND, UINT, UINT_PTR, DWORD) {
     return;
   }
   if (blank < 0) {
-    if (g.tick >= kLastTick) {
+    g.hidden_checks++;
+    if (g.tick >= kLastTick || g.hidden_checks >= kMaxHiddenChecks) {
       WriteState("unknown", 0);
       Stop();
     }
     return;
   }
+  g.hidden_checks = 0;
   g.blank_checks++;
   if (g.blank_checks < kBlankChecksNeeded) return;
 

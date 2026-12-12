@@ -22,5 +22,20 @@
   "Đường đi của ứng dụng": "Lietotnes maršruts",
   "Địa chỉ IP hiện tại": "Pašreizējā IP adrese",
   "Khi nhà mạng chặn một trang (lỗi TLS/DNS), tiện ích tự thử lại qua Tor – kể cả tiện ích ngoài Phạm vi VPN": "Kad interneta pakalpojumu sniedzējs bloķē vietni (TLS/DNS kļūda), paplašinājums mēģina vēlreiz, izmantojot Tor – arī paplašinājumi ārpus VPN darbības jomas",
-  "Tự chuyển qua Tor khi trang bị chặn": "Automātiski pārslēgties uz Tor, kad vietne ir bloķēta"
+  "Tự chuyển qua Tor khi trang bị chặn": "Automātiski pārslēgties uz Tor, kad vietne ir bloķēta",
+  "Tự tải và cài bản mới": "Automātiski lejupielādēt un instalēt jaunas versijas",
+  "Tải về, kiểm tra SHA-256 rồi mở trình cài đặt ngay khi có bản mới": "Lejupielādēt, pārbaudīt SHA-256 un atvērt instalētāju, tiklīdz iznāk jauna versija",
+  "Máy đang chậm: Yomi-VPN tạm giảm độ mờ để giao diện mượt hơn.": "Ierīce darbojas lēni: Yomi-VPN īslaicīgi samazināja izplūšanu, lai saskarne paliktu plūdena.",
+  "Cài đặt ngay": "Instalēt tūlīt",
+  "Đo tốc độ": "Ātruma tests",
+  "Đang đo độ trễ…": "Mēra latentumu…",
+  "Đang đo tải xuống…": "Mēra lejupielādi…",
+  "Đang đo tải lên…": "Mēra augšupielādi…",
+  "Đo qua đường đi của ứng dụng (speed.cloudflare.com)": "Mērīts caur lietotnes maršrutu (speed.cloudflare.com)",
+  "Không đo được tốc độ: {p0}": "Ātruma tests neizdevās: {p0}",
+  "Bắt đầu": "Sākt",
+  "Độ trễ": "Latentums",
+  "Tải xuống": "Lejupielāde",
+  "Tải lên": "Augšupielāde",
+  "Đo độ trễ từ máy bạn (TCP)": "Mērīt latentumu no šīs ierīces (TCP)"
 }

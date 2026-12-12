@@ -181,6 +181,10 @@ namespace YomiVpnUninstaller
                     finally { p.Dispose(); }
                 }
 
+                // 1b) 0.0.2: trả lại proxy hệ thống nếu Yomi-VPN còn để proxy 127.0.0.1
+                // (app bị tắt đột ngột khi đang bật "Toàn bộ máy tính") - nếu không máy mất mạng.
+                RestoreSystemProxy();
+
                 // 2) Lối tắt (chỉ xoá lối tắt trỏ vào thư mục cài này).
                 DeleteShortcutIfOurs(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "Yomi-VPN.lnk"), root);
                 DeleteShortcutIfOurs(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonDesktopDirectory), "Yomi-VPN.lnk"), root);
@@ -238,6 +242,9 @@ namespace YomiVpnUninstaller
                         Path.Combine(installDir, "Yomi-VPN"), // bộ nhớ đệm ảnh/chương
                         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "Yomi-VPN"),
                         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Yomi-VPN Project", "Yomi-VPN"),
+                        // 0.0.2: thư mục thật của app (CompanyName "YomiHub Project" trong Runner.rc):
+                        // dữ liệu Tor, sao lưu proxy, win_render.ini
+                        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "YomiHub Project", "Yomi-VPN"),
                         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Yomi-VPN", "EBWebView") })
                     {
                         if (!TryDeleteDir(d, true)) errors++;
@@ -319,6 +326,52 @@ namespace YomiVpnUninstaller
             try { File.WriteAllText(probe, "x"); File.Delete(probe); return true; }
             catch (UnauthorizedAccessException) { return false; }
             catch (Exception) { return true; }
+        }
+
+        [System.Runtime.InteropServices.DllImport("wininet.dll", SetLastError = true)]
+        static extern bool InternetSetOption(IntPtr hInternet, int dwOption, IntPtr lpBuffer, int dwBufferLength);
+
+        // 0.0.2: khôi phục proxy WinINet từ system_proxy_backup.json (app ghi trước khi đặt proxy),
+        // hoặc tắt proxy 127.0.0.1:1080x còn sót lại khi không có bản sao lưu.
+        static void RestoreSystemProxy()
+        {
+            try
+            {
+                string backup = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+                    "YomiHub Project", "Yomi-VPN", "system_proxy_backup.json");
+                using (var k = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Internet Settings", true))
+                {
+                    if (k == null) return;
+                    string server = k.GetValue("ProxyServer") as string;
+                    bool ours = server != null && server.StartsWith("127.0.0.1:1080", StringComparison.Ordinal);
+                    if (File.Exists(backup))
+                    {
+                        string j = File.ReadAllText(backup);
+                        string en = JsonField(j, "enable"), srv = JsonField(j, "server"), ovr = JsonField(j, "override");
+                        k.SetValue("ProxyEnable", (en != null && en.Contains("1")) ? 1 : 0, RegistryValueKind.DWord);
+                        if (srv == null) k.DeleteValue("ProxyServer", false); else k.SetValue("ProxyServer", srv, RegistryValueKind.String);
+                        if (ovr == null) k.DeleteValue("ProxyOverride", false); else k.SetValue("ProxyOverride", ovr, RegistryValueKind.String);
+                        Log("khoi phuc proxy he thong tu system_proxy_backup.json");
+                    }
+                    else if (ours)
+                    {
+                        k.SetValue("ProxyEnable", 0, RegistryValueKind.DWord);
+                        Log("tat proxy he thong " + server + " con sot lai");
+                    }
+                    else return;
+                }
+                InternetSetOption(IntPtr.Zero, 39, IntPtr.Zero, 0); // INTERNET_OPTION_SETTINGS_CHANGED
+                InternetSetOption(IntPtr.Zero, 37, IntPtr.Zero, 0); // INTERNET_OPTION_REFRESH
+            }
+            catch (Exception ex) { Log("khong khoi phuc duoc proxy he thong: " + ex.Message); }
+        }
+
+        static string JsonField(string json, string name)
+        {
+            var m = System.Text.RegularExpressions.Regex.Match(json,
+                "\"" + name + "\"\\s*:\\s*(null|\"((?:[^\"\\\\]|\\\\.)*)\")");
+            if (!m.Success || m.Groups[1].Value == "null") return null;
+            return System.Text.RegularExpressions.Regex.Unescape(m.Groups[2].Value);
         }
 
         static bool TryDeleteFile(string f)

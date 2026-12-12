@@ -141,3 +141,10 @@ Trên máy dự án không có `gh` CLI nên dùng GitHub REST API kèm token l�
      2. Đủ 100% asset dự kiến và khớp chính xác từng ký tự tên tệp, `state == 'uploaded'`.
      3. `size` của mọi asset > 0 và khớp từng byte với tệp trong `W\Output\`.
      4. Trường `digest` (`sha256:...`) trên GitHub khớp 100% với `SHA256SUMS.txt`.
+
+## 6. Windows ARM64 qua GitHub Actions (từ 0.0.2)
+Máy dự án x64 không dựng được Flutter Windows ARM64, nên dựng gốc trên runner `windows-11-arm`:
+1. Commit có `[arm64]` trong thông điệp (ví dụ `git commit --allow-empty -m "ci: build Windows ARM64 [arm64]"`) rồi push nhánh → workflow `.github/workflows/windows-arm64.yml` chạy (~8 phút). Không dùng `concurrency: cancel-in-progress` (commit autosave sẽ huỷ run).
+2. Khi run thành công: `.\scripts\build\fetch_ci_arm64.ps1 -Branch dev-<ver>` (tải artifact `yomi-vpn-windows-arm64-release` về `app\build\windows\arm64\runner\Release`, token lấy từ Git Credential Manager).
+3. `.\scripts\build\build_windows.ps1 -Arch arm64 -SkipBuild` → portable `.zip`; `.\scripts\packaging\make_installer_exe.ps1 -Arch arm64` → `Yomi-VPN-<ver>-windows-arm64-Setup.exe`; rồi chạy lại phần tạo `SHA256SUMS.txt`.
+4. Runner dùng VS 2026 (MSVC 14.52): cần định nghĩa `_SILENCE_EXPERIMENTAL_COROUTINE_DEPRECATION_WARNINGS` cho flutter_inappwebview_windows.

@@ -17,8 +17,10 @@ class HomeShell extends ConsumerStatefulWidget {
 }
 
 class _HomeShellState extends ConsumerState<HomeShell> {
-  int _tab = 0;
-  final _built = <int>{0};
+  /// kept across the rebuild that follows a language change
+  static int _lastTab = 0;
+  int _tab = _lastTab;
+  late final _built = <int>{0, _tab};
 
   @override
   void initState() {
@@ -27,9 +29,10 @@ class _HomeShellState extends ConsumerState<HomeShell> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (YomiPrefs.get<bool>('autoUpdateCheck', true)) {
         Future.delayed(const Duration(seconds: 4), () async {
-          await UpdateService.instance.check();
+          // 0.0.2: automatic mode downloads, verifies and installs by itself
+          await UpdateService.instance.checkAndMaybeInstall();
           final u = UpdateService.instance;
-          if (!mounted || !u.hasUpdate) return;
+          if (!mounted || !u.hasUpdate || u.stage != UpdateStage.available) return;
           ScaffoldMessenger.of(context).showSnackBar(SnackBar(
             content: Text(tr('Đã có phiên bản mới {p0}', {'p0': u.latest!.version})),
             action: SnackBarAction(label: tr('Cập nhật'), onPressed: () => unawaited(u.downloadAndInstall())),
@@ -63,7 +66,7 @@ class _HomeShellState extends ConsumerState<HomeShell> {
       selectedIndex: _tab,
       backgroundColor: glass.onNav ? Colors.transparent : null,
       onDestinationSelected: (i) => setState(() {
-        _tab = i;
+        _tab = _lastTab = i;
         _built.add(i);
       }),
       destinations: [

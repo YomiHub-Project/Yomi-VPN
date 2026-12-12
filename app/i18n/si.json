@@ -22,5 +22,20 @@
   "Đường đi của ứng dụng": "යෙදුම් මාර්ගය",
   "Địa chỉ IP hiện tại": "වත්මන් IP ලිපිනය",
   "Khi nhà mạng chặn một trang (lỗi TLS/DNS), tiện ích tự thử lại qua Tor – kể cả tiện ích ngoài Phạm vi VPN": "ISP එකක් අඩවියක් අවහිර කරන විට (TLS/DNS දෝෂය), දිගුව Tor හරහා නැවත උත්සාහ කරයි – VPN විෂය පථයෙන් පිටත දිගු ද ඇතුළුව",
-  "Tự chuyển qua Tor khi trang bị chặn": "අඩවියක් අවහිර වූ විට ස්වයංක්‍රීයව Tor වෙත මාරු වන්න"
+  "Tự chuyển qua Tor khi trang bị chặn": "අඩවියක් අවහිර වූ විට ස්වයංක්‍රීයව Tor වෙත මාරු වන්න",
+  "Tự tải và cài bản mới": "නව අනුවාද ස්වයංක්‍රීයව බාගෙන ස්ථාපනය කරන්න",
+  "Tải về, kiểm tra SHA-256 rồi mở trình cài đặt ngay khi có bản mới": "නව අනුවාදයක් නිකුත් වූ වහාම බාගන්න, SHA-256 සත්‍යාපනය කර ස්ථාපකය විවෘත කරන්න",
+  "Máy đang chậm: Yomi-VPN tạm giảm độ mờ để giao diện mượt hơn.": "මෙම උපාංගය මන්දගාමීය: UI සුමටව තබා ගැනීමට Yomi-VPN තාවකාලිකව බොඳවීම අඩු කළේය.",
+  "Cài đặt ngay": "දැන් ස්ථාපනය කරන්න",
+  "Đo tốc độ": "වේග පරීක්ෂාව",
+  "Đang đo độ trễ…": "ප්‍රමාද කාලය මනිමින්…",
+  "Đang đo tải xuống…": "බාගැනීම මනිමින්…",
+  "Đang đo tải lên…": "උඩුගත කිරීම මනිමින්…",
+  "Đo qua đường đi của ứng dụng (speed.cloudflare.com)": "යෙදුමේ මාර්ගය හරහා මනින ලදී (speed.cloudflare.com)",
+  "Không đo được tốc độ: {p0}": "වේග පරීක්ෂාව අසාර්ථක විය: {p0}",
+  "Bắt đầu": "අරඹන්න",
+  "Độ trễ": "ප්‍රමාද කාලය",
+  "Tải xuống": "බාගැනීම",
+  "Tải lên": "උඩුගත කිරීම",
+  "Đo độ trễ từ máy bạn (TCP)": "මෙම උපාංගයෙන් ප්‍රමාදය මනින්න (TCP)"
 }

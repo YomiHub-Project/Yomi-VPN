@@ -22,5 +22,20 @@
   "Đường đi của ứng dụng": "Laluan aplikasi",
   "Địa chỉ IP hiện tại": "Alamat IP semasa",
   "Khi nhà mạng chặn một trang (lỗi TLS/DNS), tiện ích tự thử lại qua Tor – kể cả tiện ích ngoài Phạm vi VPN": "Apabila ISP menyekat tapak (ralat TLS/DNS), sambungan akan mencuba semula melalui Tor – termasuk sambungan di luar skop VPN",
-  "Tự chuyển qua Tor khi trang bị chặn": "Tukar ke Tor secara automatik apabila tapak disekat"
+  "Tự chuyển qua Tor khi trang bị chặn": "Tukar ke Tor secara automatik apabila tapak disekat",
+  "Tự tải và cài bản mới": "Muat turun dan pasang versi baharu secara automatik",
+  "Tải về, kiểm tra SHA-256 rồi mở trình cài đặt ngay khi có bản mới": "Muat turun, sahkan SHA-256 dan buka pemasang sebaik sahaja versi baharu keluar",
+  "Máy đang chậm: Yomi-VPN tạm giảm độ mờ để giao diện mượt hơn.": "Peranti ini perlahan: Yomi-VPN menurunkan kabur buat sementara untuk mengekalkan UI yang lancar.",
+  "Cài đặt ngay": "Pasang sekarang",
+  "Đo tốc độ": "Ujian kelajuan",
+  "Đang đo độ trễ…": "Mengukur kependaman…",
+  "Đang đo tải xuống…": "Mengukur muat turun…",
+  "Đang đo tải lên…": "Mengukur muat naik…",
+  "Đo qua đường đi của ứng dụng (speed.cloudflare.com)": "Diukur melalui laluan aplikasi (speed.cloudflare.com)",
+  "Không đo được tốc độ: {p0}": "Ujian kelajuan gagal: {p0}",
+  "Bắt đầu": "Mula",
+  "Độ trễ": "Kependaman",
+  "Tải xuống": "Muat turun",
+  "Tải lên": "Muat naik",
+  "Đo độ trễ từ máy bạn (TCP)": "Ukur kependaman dari peranti ini (TCP)"
 }

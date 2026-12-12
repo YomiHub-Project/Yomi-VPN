@@ -50,3 +50,15 @@ Mỗi phiên cập nhật dự án (Claude, Antigravity, hoặc chủ dự án) 
 | Windows bản sửa (ngoài gói Claude) | WARP: Cốc Cốc warp=on, ipleak DNS Cloudflare; Tor: check.torproject.org ĐẠT; tắt VPN khôi phục proxy |
 | Windows Sandbox | Setup bị Smart App Control chặn (chưa ký) → tắt SAC trong Sandbox → cài + chạy ĐẠT |
 | Đã biết | WebRTC lộ IP ở chế độ proxy hệ thống; SAC chặn exe chưa ký; banner WebView2 đẩy danh sách |
+
+### 12/12/2026 (21:37–00:xx) — Phiên 0.0.2: Claude + Antigravity Swarm2
+
+| Hạng mục | Kết quả |
+|---|---|
+| Hiệu năng & Liquid Glass | Sửa 8 nguyên nhân lag (theme, isolate, ValueNotifier, Registry API…); kính được gắn thật + giám sát khung hình |
+| Tính năng mới | Đo tốc độ, 3 DoH lọc, % Tor, cầu nối tự đổi trên Windows, TCP ping VPN Gate, tự tải + cài cập nhật (SHA-256), bộ icon mới, trình gỡ khôi phục proxy |
+| i18n | 66 ngôn ngữ × 344 khoá ĐẠT (`CHECK_i18n_final_002.txt`) |
+| Kiểm thử | analyze 0 mới, test 3/3 + 8/8; Note 9 + AVD6 ĐẠT (WARP, Tor, VPN Gate trong/ngoài app); lỗi B1/B2/B3/B5 sửa ở `15ee180` |
+| Dựng | `build_all.ps1` 6 APK + Windows x64 Setup/portable/appxbundle; CI ARM64 `48995833880` ĐẠT |
+| Điều phối | REQ_001–007 ↔ RES_*; Antigravity hết credit 23:40 (Gemini 5h 1 %, Claude/GPT tuần 0 %) → Claude nhận phần @docs |
+| Tồn đọng | Kiểm thử GUI Windows 0.0.2, đóng gói ARM64, merge main + Release v0.0.2 (cập nhật mục này khi xong) |

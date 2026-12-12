@@ -22,5 +22,20 @@
   "Đường đi của ứng dụng": "Ruta ng app",
   "Địa chỉ IP hiện tại": "Kasalukuyang IP address",
   "Khi nhà mạng chặn một trang (lỗi TLS/DNS), tiện ích tự thử lại qua Tor – kể cả tiện ích ngoài Phạm vi VPN": "Kapag bina-block ng ISP ang isang site (TLS/DNS error), susubukan muli ng extension sa pamamagitan ng Tor – pati ang mga extension sa labas ng saklaw ng VPN",
-  "Tự chuyển qua Tor khi trang bị chặn": "Awtomatikong lumipat sa Tor kapag na-block ang isang site"
+  "Tự chuyển qua Tor khi trang bị chặn": "Awtomatikong lumipat sa Tor kapag na-block ang isang site",
+  "Tự tải và cài bản mới": "Awtomatikong i-download at i-install ang mga bagong bersyon",
+  "Tải về, kiểm tra SHA-256 rồi mở trình cài đặt ngay khi có bản mới": "I-download, i-verify ang SHA-256 at buksan ang installer sa sandaling may bagong bersyon",
+  "Máy đang chậm: Yomi-VPN tạm giảm độ mờ để giao diện mượt hơn.": "Mabagal ang device na ito: pansamantalang binawasan ng Yomi-VPN ang blur upang manatiling maayos ang UI.",
+  "Cài đặt ngay": "I-install ngayon",
+  "Đo tốc độ": "Pagsubok sa bilis",
+  "Đang đo độ trễ…": "Sinusukat ang latency…",
+  "Đang đo tải xuống…": "Sinusukat ang pag-download…",
+  "Đang đo tải lên…": "Sinusukat ang pag-upload…",
+  "Đo qua đường đi của ứng dụng (speed.cloudflare.com)": "Sinukat sa pamamagitan ng ruta ng app (speed.cloudflare.com)",
+  "Không đo được tốc độ: {p0}": "Nabigo ang pagsubok sa bilis: {p0}",
+  "Bắt đầu": "Simulan",
+  "Độ trễ": "Latency",
+  "Tải xuống": "Pag-download",
+  "Tải lên": "Pag-upload",
+  "Đo độ trễ từ máy bạn (TCP)": "Sukatin ang latency mula sa device na ito (TCP)"
 }

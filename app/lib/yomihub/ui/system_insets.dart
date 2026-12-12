@@ -23,8 +23,12 @@ class YomiSystemInsets extends StatelessWidget {
     final pad = mq.padding;
     if (pad.bottom == 0 && pad.left == 0 && pad.right == 0) return child;
     final theme = Theme.of(context);
-    final barColor =
-        theme.navigationBarTheme.backgroundColor ?? theme.colorScheme.surfaceContainer;
+    // 0.0.2: Liquid Glass makes the bar colour translucent; painted on the
+    // bare window it looked darker than the tab bar (GLASS_002 §7)
+    final barColor = Color.alphaBlend(
+      theme.navigationBarTheme.backgroundColor ?? theme.colorScheme.surfaceContainer,
+      theme.scaffoldBackgroundColor,
+    );
     return ColoredBox(
       color: barColor,
       child: Padding(
