@@ -6,7 +6,7 @@
 - **New:** speed test in the Check tab (latency / download / upload through the app route, speed.cloudflare.com); three filtering DoH servers (AdGuard AdBlock, Cloudflare Security, Cloudflare Family — 15 providers + custom); Tor bootstrap percentage (Windows); automatic Tor bridge switching when Tor stalls now also on Windows; VPN Gate TCP latency from this device, fastest first.
 - **Updates:** automatic mode (Settings › "Download and install new versions automatically", on by default) — checks GitHub Releases, downloads the right package, verifies SHA-256 (GitHub asset digest or SHA256SUMS.txt), then installs: Android opens the system installer, Windows stops the VPN, restores the proxy and runs `Setup.exe /quiet /launch`; portable copies open the normal Setup, .appxbundle copies open the release page.
 - **Icons:** every size from the Yomi-Logo source following the logo-size sheet (`scripts/dev/make_icons.py`): Android mipmaps 48–192 px (92 %), adaptive foreground inside the 66 dp safe zone, ICO with 10 sizes (16–256, BMP ≤ 32 px), AppX 44/50/71/150/310/Wide/Splash.
-- **Windows ARM64:** native build on GitHub Actions (`windows-11-arm`, `.github/workflows/windows-arm64.yml`), packaged on the project PC (`scripts/build/fetch_ci_arm64.ps1`).
+- **Windows ARM64:** native build on GitHub Actions (`windows-11-arm`, `.github/workflows/windows-arm64.yml`), packaged on the project PC (`scripts/build/fetch_ci_arm64.ps1`); the runner's VS 2026 (MSVC 14.52) needs `_SILENCE_EXPERIMENTAL_COROUTINE_DEPRECATION_WARNINGS` for flutter_inappwebview_windows.
 - **Repository:** `scripts/build/*.ps1` were ignored by `**/build/` in `.gitignore` and are now tracked.
 - Windows 7 and 32-bit Windows (x86) stay unsupported (Flutter needs Windows 10/11 x64 or ARM64).
 
