@@ -15,9 +15,8 @@ on:
     tags: ['v*']
 permissions:
   contents: read
-concurrency:
-  group: windows-arm64-${{ github.ref }}
-  cancel-in-progress: true
+# no workflow-level concurrency: the 5-minute autosave pushes would cancel a
+# running build even though their own job is skipped (seen 12/12, run 48991330992)
 jobs:
   build:
     if: github.event_name != 'push' || startsWith(github.ref, 'refs/tags/') || contains(github.event.head_commit.message, '[arm64]')
