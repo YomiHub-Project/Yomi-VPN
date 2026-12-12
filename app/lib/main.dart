@@ -9,6 +9,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:yomi_vpn/app/yomi_vpn_app.dart';
 import 'package:yomi_vpn/app/bootstrap.dart';
 import 'package:yomi_vpn/yomihub/a6/a6_tls.dart';
+import 'package:yomi_vpn/yomihub/perf/perf_watchdog.dart';
 import 'package:yomi_vpn/yomihub/vpn/vpn_service.dart';
 
 /// WebView2 environment (Windows) used by the Cloudflare solver.
@@ -23,6 +24,8 @@ Future<void> main() async {
   await bootstrap();
   unawaited(YomiVpnService.instance.init());
   runApp(const ProviderScope(child: YomiVpnApp()));
+  // frame-time watchdog after start-up (first frames are always slow)
+  Future.delayed(const Duration(seconds: 5), YomiPerf.start);
   // WebView2 is only needed by the Cloudflare solver: never hold the first
   // frame for it (a hung WebView2 probe left a white window on Windows 11).
   if (Platform.isWindows) {

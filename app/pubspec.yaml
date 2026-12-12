@@ -1,7 +1,7 @@
 name: yomi_vpn
 description: "Yomi-VPN - Tor + Snowflake/Obfs4, Cloudflare WARP, OpenVPN/VPN Gate, WireGuard, SoftEther, Xray, AdGuard/Urban VPN, DoH/DNS, Auto-Tor and Cloudflare helpers in one standalone app."
 publish_to: 'none'
-version: 0.0.1+1
+version: 0.0.2+2
 
 environment:
   sdk: ^3.13.4

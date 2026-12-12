@@ -32,6 +32,9 @@ class LiquidGlassConfig {
   final bool menus;
   final bool nav;
   final bool browser;
+
+  /// 0.0.2: set for the session by [YomiPerf] when frames are too slow.
+  final bool reduced;
   const LiquidGlassConfig({
     this.enabled = false,
     this.blur = 18,
@@ -41,7 +44,20 @@ class LiquidGlassConfig {
     this.menus = true,
     this.nav = true,
     this.browser = true,
+    this.reduced = false,
   });
+
+  LiquidGlassConfig copyWith({double? blur, double? frost, double? radius}) => LiquidGlassConfig(
+    enabled: enabled,
+    blur: blur ?? this.blur,
+    frost: frost ?? this.frost,
+    radius: radius ?? this.radius,
+    controls: controls,
+    menus: menus,
+    nav: nav,
+    browser: browser,
+    reduced: reduced,
+  );
 
   bool get onControls => enabled && controls;
   bool get onMenus => enabled && menus;
@@ -58,7 +74,11 @@ class LiquidGlassNotifier extends Notifier<LiquidGlassConfig> {
     }
 
     YomiPrefs.changes.addListener(listener);
-    ref.onDispose(() => YomiPrefs.changes.removeListener(listener));
+    YomiPerf.reduced.addListener(listener);
+    ref.onDispose(() {
+      YomiPrefs.changes.removeListener(listener);
+      YomiPerf.reduced.removeListener(listener);
+    });
     return _read();
   }
 
@@ -70,7 +90,8 @@ class LiquidGlassNotifier extends Notifier<LiquidGlassConfig> {
       a.controls == b.controls &&
       a.menus == b.menus &&
       a.nav == b.nav &&
-      a.browser == b.browser;
+      a.browser == b.browser &&
+      a.reduced == b.reduced;
 
   static LiquidGlassConfig _read() => LiquidGlassConfig(
     enabled: YomiPrefs.get<bool>('liquidGlass', false),
@@ -81,6 +102,7 @@ class LiquidGlassNotifier extends Notifier<LiquidGlassConfig> {
     menus: true,
     nav: true,
     browser: true,
+    reduced: YomiPerf.reduced.value,
   );
 
   Future<void> setEnabled(bool v) => YomiPrefs.set('liquidGlass', v);
@@ -295,8 +317,8 @@ final bool _lowEnd = (Platform.isAndroid && Platform.numberOfProcessors <= 4);
 double _sigma(LiquidGlassConfig cfg, {bool panel = false}) {
   var s = cfg.blur;
   if (_lowEnd) s = s.clamp(0, 8).toDouble();
-  // 0.2.2: lowered for the session when the GPU is overloaded
-  if (YomiPerf.reduceEffects) s = s.clamp(0, 4).toDouble();
+  // lowered for the session when frames are too slow (YomiPerf watchdog)
+  if (YomiPerf.reduceEffects || cfg.reduced) s = s.clamp(0, 4).toDouble();
   if (panel && !_grouped) s = (s * 0.6).clamp(0, 12).toDouble();
   return s;
 }
@@ -484,13 +506,24 @@ class LiquidGlassBackdrop extends ConsumerWidget {
 }
 
 /// Settings: one application-wide switch and shared appearance sliders.
-class LiquidGlassSettings extends ConsumerWidget {
+///
+/// 0.0.2: while a slider is dragged only this widget and its preview are
+/// rebuilt; the value is saved once, when the finger is lifted. Before, every
+/// drag tick wrote Hive and rebuilt the whole app (heavy lag reported).
+class LiquidGlassSettings extends ConsumerStatefulWidget {
   const LiquidGlassSettings({super.key});
+  @override
+  ConsumerState<LiquidGlassSettings> createState() => _LiquidGlassSettingsState();
+}
+
+class _LiquidGlassSettingsState extends ConsumerState<LiquidGlassSettings> {
+  double? _blur, _frost, _radius;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final cfg = ref.watch(liquidGlassProvider);
+  Widget build(BuildContext context) {
+    final saved = ref.watch(liquidGlassProvider);
     final n = ref.read(liquidGlassProvider.notifier);
+    final cfg = saved.copyWith(blur: _blur, frost: _frost, radius: _radius);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -510,7 +543,11 @@ class LiquidGlassSettings extends ConsumerWidget {
               divisions: 12,
               value: cfg.blur.clamp(6, 30),
               label: cfg.blur.round().toString(),
-              onChanged: n.setBlur,
+              onChanged: (v) => setState(() => _blur = v),
+              onChangeEnd: (v) async {
+                await n.setBlur(v);
+                if (mounted) setState(() => _blur = null);
+              },
             ),
           ),
           ListTile(
@@ -520,7 +557,11 @@ class LiquidGlassSettings extends ConsumerWidget {
               max: 1,
               divisions: 10,
               value: cfg.frost.clamp(0, 1),
-              onChanged: n.setFrost,
+              onChanged: (v) => setState(() => _frost = v),
+              onChangeEnd: (v) async {
+                await n.setFrost(v);
+                if (mounted) setState(() => _frost = null);
+              },
             ),
           ),
           ListTile(
@@ -530,22 +571,39 @@ class LiquidGlassSettings extends ConsumerWidget {
               max: 32,
               divisions: 12,
               value: cfg.radius.clamp(8, 32),
-              onChanged: n.setRadius,
+              onChanged: (v) => setState(() => _radius = v),
+              onChangeEnd: (v) async {
+                await n.setRadius(v);
+                if (mounted) setState(() => _radius = null);
+              },
             ),
           ),
-          LiquidGlassPanel(
-            force: true,
-            margin: const EdgeInsets.fromLTRB(16, 4, 16, 12),
-            padding: const EdgeInsets.all(14),
-            child: Row(
-              children: [
-                Expanded(child: Text(tr('Xem trước'))),
-                Switch(value: true, onChanged: (_) {}),
-                const SizedBox(width: 8),
-                FilledButton(onPressed: () {}, child: Text(tr('Nút'))),
-              ],
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+            child: LiquidGlassSurface(
+              cfg: cfg,
+              radius: cfg.radius - 2,
+              child: Padding(
+                padding: const EdgeInsets.all(14),
+                child: Material(
+                  type: MaterialType.transparency,
+                  child: Row(
+                    children: [
+                      Expanded(child: Text(tr('Xem trước'))),
+                      Switch(value: true, onChanged: (_) {}),
+                      const SizedBox(width: 8),
+                      FilledButton(onPressed: () {}, child: Text(tr('Nút'))),
+                    ],
+                  ),
+                ),
+              ),
             ),
           ),
+          if (cfg.reduced)
+            ListTile(
+              leading: const Icon(Icons.speed),
+              subtitle: Text(tr('Máy đang chậm: Yomi-VPN tạm giảm độ mờ để giao diện mượt hơn.')),
+            ),
         ],
       ],
     );

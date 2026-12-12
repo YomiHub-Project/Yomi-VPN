@@ -84,7 +84,8 @@ class _NetCheckScreenState extends State<NetCheckScreen> {
         ),
       ),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(0, 8, 0, 96),
+        // 0.0.2: room for the FAB + the floating Liquid Glass tab bar
+        padding: EdgeInsets.fromLTRB(0, 8, 0, 96 + MediaQuery.paddingOf(context).bottom),
         children: [
           Card(
             margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
