@@ -141,7 +141,10 @@ class _VpnScreenState extends State<VpnScreen> {
 
   String _torLabel() => switch (vpn.torStatus) {
         'ON' => tr('Đã kết nối • HTTP {p0} • SOCKS {p1}{p2}{p3}', {'p0': YomiVpnState.torHttpPort, 'p1': YomiVpnState.torSocksPort, 'p2': vpn.torVpnUp ? ' • ${_appsSummary.replaceFirst('YomiHub + ', '')}' : '', 'p3': vpn.torVpnError != null && !vpn.torVpnUp && vpn.warpMode != WarpMode.app ? ' • VPN: ${vpn.torVpnError}' : ''}),
-        'STARTING' => tr('Đang kết nối mạng Tor…'),
+        // 0.0.2: bootstrap % (Windows tor.exe reports it; null on Android)
+        'STARTING' => vpn.torBootstrap == null
+            ? tr('Đang kết nối mạng Tor…')
+            : '${tr('Đang kết nối mạng Tor…')} ${vpn.torBootstrap}%',
         'STOPPING' => tr('Đang dừng…'),
         _ => tr('Đã tắt'),
       };
@@ -425,7 +428,8 @@ class _VpnScreenState extends State<VpnScreen> {
             ),
           ),
         // 0.5.7: a fixed transport that stalls is replaced automatically
-        if (Platform.isAndroid && TorBridgeFallback.appliesTo(vpn.torBridge))
+        // 0.0.2: also on Windows (tor.exe ControlPort, RES_002)
+        if (TorBridgeFallback.appliesTo(vpn.torBridge))
           SwitchListTile(
             secondary: const Icon(Icons.swap_calls),
             title: Text(tr('Tự đổi cầu nối khi Tor bị kẹt')),
@@ -845,6 +849,11 @@ class _VpnScreenState extends State<VpnScreen> {
         .where((s) => cc.isEmpty || s.countryCode.toUpperCase() == cc)
         .take(30)
         .toList();
+    // 0.0.2: once measured from this device, fastest servers first
+    if (tun.gatePing.isNotEmpty) {
+      int key(VpnGateServer s) => tun.gatePing['vpngate_${s.ip}'] ?? 1 << 30;
+      shown.sort((a, b) => key(a).compareTo(key(b)));
+    }
     final own = tun.profiles.where((p) => p.type == TunnelType.softether && !p.id.startsWith('vpngate_')).toList();
     return _section(
       'SoftEther VPN',
@@ -876,18 +885,29 @@ class _VpnScreenState extends State<VpnScreen> {
           onTap: () => _run(() async {
             try {
               await tun.loadVpnGate(force: true);
+              await tun.pingGateServers();
             } catch (e) {
               yomiLogVpnError('Tải danh sách VPN Gate', e);
               _snack(tr('Không tải được VPN Gate: {p0}', {'p0': e}));
             }
           }),
         ),
+        if (servers != null)
+          ListTile(
+            leading: const Icon(Icons.network_ping),
+            title: Text(tr('Đo độ trễ từ máy bạn (TCP)')),
+            onTap: () => _run(() => tun.pingGateServers()),
+          ),
         for (final s in shown)
           ListTile(
             dense: true,
             leading: Text(countryFlag(s.countryCode), style: const TextStyle(fontSize: 20)),
             title: Text(s.host),
-            subtitle: Text(tr('{p0} • ping {p1} ms • {p2} Mbps • {p3} phiên', {'p0': s.country, 'p1': s.ping, 'p2': (s.speed / 1e6).toStringAsFixed(1), 'p3': s.sessions})),
+            subtitle: Text(tr('{p0} • ping {p1} ms • {p2} Mbps • {p3} phiên', {'p0': s.country, 'p1': s.ping, 'p2': (s.speed / 1e6).toStringAsFixed(1), 'p3': s.sessions}) +
+                switch (tun.gatePing['vpngate_${s.ip}']) {
+                  null => '',
+                  final ms => ' • TCP $ms ms',
+                }),
             trailing: tun.activeId == 'vpngate_${s.ip}'
                 ? const Icon(Icons.check_circle, color: Colors.green)
                 : const Icon(Icons.play_circle_outline),

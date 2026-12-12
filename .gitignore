@@ -30,3 +30,5 @@ logs/
 
 # Raw test captures stay outside the repo (<workspace>/evidence_raw); only the copies made by
 # scripts/dev/redact_evidence.ps1 (home IP covered) go into tests/test app.
+# 0.0.2: build scripts are source, not build output (were ignored by **/build/)
+!scripts/build/
