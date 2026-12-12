@@ -6,6 +6,55 @@ Chủ dự án yêu cầu tạo và duy trì tài liệu này từ ngày 25/10/2
 
 ---
 
+## 0.0.2 (12/12/2026)
+
+Nhánh `dev-0.0.2` (từ `dev-0.0.1` `3e86cc7`), mã cuối `d7a63ba`. Claude điều phối + sửa mã; Google Antigravity `/swarm` (Swarm2: `@env`, `@perf`, `@i18n`, `@glass`, `@vpn_research`, `@docs`, `@test_planner`) làm theo `audit\audit-0.0.2\coordination\REQ_001..007` → `RES_*`. Nhật ký: `audit\audit-0.0.2\notes\PROGRESS_claude_002.md`, `audit\audit-0.0.2\antigravity\NOTES_swarm2_001.md`.
+
+### Đối chiếu trước / sau
+| Hạng mục | 0.0.1 | 0.0.2 |
+|---|---|---|
+| Hiệu năng | MaterialApp + 2 ThemeData dựng lại mỗi lần lưu cài đặt (cả mỗi nấc thanh trượt Liquid Glass); CSV VPN Gate + giải mã `.ovpn` trên luồng UI; lưu lượng OpenVPN gọi `notifyListeners()` mỗi giây; proxy Windows qua 6 tiến trình `reg.exe` | ThemeMode riêng + cache ThemeData; thanh trượt lưu khi thả tay; `Isolate.run` + cache; `trafficNotifier` (ValueNotifier); Registry API `advapi32` (FFI); áp proxy chỉ khi đổi; bỏ `File.existsSync`/dịch tên nước khỏi `build()`; icon trong app 908 KB → 28 KB |
+| Liquid Glass | Theme kính chưa từng được gắn | Gắn `applyLiquidGlass`, công tắc trong Cài đặt › Giao diện, giám sát khung hình 2 nấc (`perf_watchdog.dart`), không BackdropFilter khi sigma 0, xem trước không blur lồng, giới hạn sigma thanh tab Windows, tint thanh tab, tương phản nút/công tắc chế độ Sáng |
+| Tính năng | — | Đo tốc độ (tab Kiểm tra, speed.cloudflare.com, qua đúng tuyến của app); 3 DoH lọc (AdGuard AdBlock, Cloudflare Security/Family → 15 nhà cung cấp + tuỳ chỉnh); % khởi động Tor (Windows); tự đổi cầu nối khi Tor kẹt cả trên Windows (ControlPort `SETCONF`); TCP ping VPN Gate, nhanh nhất lên đầu |
+| Cập nhật | Chỉ báo có bản mới | Tự tải + cài (mặc định bật): kiểm SHA-256 (digest GitHub hoặc `SHA256SUMS.txt`), Android mở trình cài hệ thống, Windows tắt VPN + khôi phục proxy rồi `Setup.exe /quiet /launch`; portable → Setup thường; `.appxbundle` → trang Release |
+| Icon | 1 PNG lớn | `scripts/dev/make_icons.py` theo bảng logo-size: mipmap 48–192 px (92 %), adaptive trong vùng an toàn 66 dp, ICO 10 cỡ (BMP ≤ 32 px), AppX 44/50/71/150/310/Wide/Splash |
+| Windows ARM64 | Chạy bản x64 giả lập | Dựng gốc trên GitHub Actions `windows-11-arm` (`.github/workflows/windows-arm64.yml`, chạy khi commit có `[arm64]`), đóng gói trên máy dự án (`scripts/build/fetch_ci_arm64.ps1`) |
+| Gỡ cài đặt | Không khôi phục proxy | `YomiVpnUninstaller.cs` khôi phục proxy hệ thống từ `system_proxy_backup.json`, `/purge` xoá đúng `%APPDATA%\YomiHub Project\Yomi-VPN` |
+| i18n | 66 ngôn ngữ × 329 khoá | 66 ngôn ngữ × 344 khoá (15 khoá mới, `CHECK_i18n_final_002.txt`: 132 PASS, 0 FAIL) |
+
+### Lỗi tìm thấy và cách sửa
+| Mã | Lỗi | Sửa (tệp) |
+|---|---|---|
+| — | Nhãn "Chỉ YomiHub" còn sót trong app độc lập | `vpn_screen.dart` |
+| B1 | Đổi ngôn ngữ: tab và khối Cập nhật chưa đổi ngay | dựng lại theo `YomiTr.version` (`yomi_vpn_app.dart`, `home_shell.dart`) — `15ee180` |
+| B2 | Tốc độ tải lên đo theo bộ đệm gửi (quá cao) | đo theo phản hồi máy chủ (`speed_test.dart`) — `15ee180` |
+| B3 | Công tắc tắt khó thấy khi bật kính + chủ đề Sáng | tương phản track/thumb (`liquid_glass.dart`) — `15ee180` |
+| B5 | Dòng lưu lượng còn hiện khi đã tắt VPN | ẩn khi không kết nối (`vpn_screen.dart`) — `15ee180` |
+| CI-1 | `scripts/build/*.ps1` bị `**/build/` trong `.gitignore` bỏ qua từ 0.0.1 | thêm `!scripts/build/` |
+| CI-2 | `workflow_dispatch` trả 404 vì workflow chưa có trên `main` | chạy theo commit có `[arm64]`, `fetch_ci_arm64.ps1` tìm run theo nhánh |
+| CI-3 | Run bị huỷ vì commit autosave + `concurrency: cancel-in-progress` | bỏ khối `concurrency` |
+| CI-4 | VS 2026 (MSVC 14.52) trên runner lỗi coroutine của flutter_inappwebview_windows | `_SILENCE_EXPERIMENTAL_COROUTINE_DEPRECATION_WARNINGS` |
+
+### Lệnh và công cụ mới
+- `python scripts/dev/make_icons.py` (bộ icon); `.\scripts\build\fetch_ci_arm64.ps1 [-Branch dev-0.0.2]` → `build_windows.ps1 -Arch arm64 -SkipBuild` → `make_installer_exe.ps1 -Arch arm64`.
+- `git commit -m "... [arm64]"` để chạy CI ARM64; token lấy từ Git Credential Manager, không in ra.
+- Kiểm thử thiết bị: `adb -s 281038ac31217ece install -r ...`, `scrcpy --record evidence_raw\0.0.2\*.mp4`, AVD `OOS_Android6_API23` (đặt `ANDROID_SDK_ROOT=%LOCALAPPDATA%\Android\Sdk` cho tiến trình emulator).
+- Tự lưu: `scripts/autosave/autosave_progress_002.ps1` (5 phút: commit + push `dev-0.0.2`, chụp ghi chú tác nhân vào `audit\audit-0.0.2\backup\autosave\`).
+
+### Kết quả kiểm thử
+- `flutter analyze`: 0 lỗi/cảnh báo mới (1 info cũ `cf_challenge.dart:338`); `flutter test`: app 3/3, gốc plugin 8/8 (`logs\analyze_002_r3.txt`).
+- Dựng: `logs\build_all_002_r1.txt` — 6 APK (−0,77 MB mỗi bản so với 0.0.1), `windows-x64-Setup.exe` 42,0 MB, `portable.zip` 41,7 MB, `windows.appxbundle` 42,9 MB, `SHA256SUMS.txt`. CI ARM64 run `48995833880` (commit `d7a63ba`) thành công.
+- Note 9 (Android 10, `versionCode 2002`) + AVD Android 6 (`4002`): Cài đặt, ngôn ngữ, chủ đề, Liquid Glass, kiểm cập nhật, nhật ký, đo tốc độ, WARP (trong + ngoài app `warp=on`), Tor (kẹt 50 % → tự đổi snowflake→obfs4 → check.torproject.org ĐẠT), VPN Gate (94 máy chủ, TCP ping, IP Nhật, WebRTC không lộ IP nhà), 3 DoH mới — ĐẠT. Video: `evidence_raw\0.0.2\note9_session1.mp4`, `avd6_session1.mp4`.
+- Windows GUI: theo `audit\audit-0.0.2\antigravity\WIN_GUI_CHECKLIST_002.md` (kết quả ghi ở mục dưới khi chạy xong).
+
+### Để 0.0.3+
+TUN Windows (wintun), Xray toàn thiết bị Android, MASQUE, AmneziaWG/wstunnel, DoT/DoQ; ký mã Windows (Smart App Control); chuyển Kotlin Gradle Plugin sang Built-in Kotlin (cảnh báo Flutter).
+
+### Mã dùng chung cần chuyển ngược về YomiHub
+`vpn_tunnels.dart` (Isolate, cache, trafficNotifier, tcpPing), `vpn_service.dart` (torBootstrap, fallback Windows), `win_vpn.dart` (Registry API, torDiag/torBridges), `liquid_glass.dart`, `perf_watchdog.dart`, `vpn_screen.dart` — đổi lại `package:yomi_vpn/` → `package:mangayomi/`.
+
+---
+
 ## 0.0.1 (09/12/2026)
 
 ### Đối chiếu trạng thái trước khi cập nhật (`0.6.8` / `0.6.9` — chỉ plugin) và hiện trạng (`0.0.1` — ứng dụng độc lập + giữ plugin `0.6.9`)

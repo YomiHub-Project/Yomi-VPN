@@ -39,3 +39,15 @@ host=github.com
 - `net_check` (nếu YomiHub có): dự phòng IP qua ip-api.com/ipify khi đi qua Tor.
 - `scripts/dev/i18n_subset.mjs`: cách giữ chuỗi truyền gián tiếp vào `tr()`.
 - Runner Windows: Yomi-VPN đã dùng bản của YomiHub; khi YomiHub sửa `main.cpp`, chạy lại `port_runner.mjs`.
+
+## Bài học 0.0.2 (12/12/2026)
+- **`.gitignore` `**/build/` nuốt `scripts/build/`**: script dựng không được theo dõi từ 0.0.1. Luôn thêm ngoại lệ `!scripts/build/` và kiểm `git ls-files scripts/build` sau khi đổi `.gitignore`.
+- **Không dựng lại MaterialApp theo mọi thay đổi cài đặt**: tách ThemeMode thành provider riêng, cache ThemeData; thanh trượt chỉ lưu khi thả tay (`onChangeEnd`). Đây là nguyên nhân chính gây giật/lag ở 0.0.1.
+- **Việc nặng ra khỏi luồng UI**: CSV VPN Gate và giải mã `.ovpn` dùng `Isolate.run` + cache; bộ đếm lưu lượng dùng `ValueNotifier` thay cho `notifyListeners()` mỗi giây.
+- **Windows proxy**: ghi Registry qua `advapi32` (FFI) thay vì gọi `reg.exe`; chỉ áp lại khi giá trị đổi.
+- **Theme kính phải được gắn thật** (`applyLiquidGlass`) — 0.0.1 có mã nhưng không áp dụng; BackdropFilter với sigma 0 vẫn tốn khung hình → bỏ qua.
+- **CI**: `workflow_dispatch` chỉ chạy được khi workflow đã có trên nhánh mặc định → dùng trigger theo commit `[arm64]`; `concurrency: cancel-in-progress` + commit autosave 5 phút = run bị huỷ.
+- **Đo tốc độ tải lên** phải tính theo thời gian máy chủ nhận xong, không theo lúc ghi xong vào bộ đệm socket.
+- **Đổi ngôn ngữ** phải dựng lại cả những widget không phụ thuộc Locale của Material (tab, khối Cập nhật) — lắng nghe `YomiTr.version`.
+- **Antigravity hết credit giữa chừng**: các model Claude/GPT trong Antigravity có hạn mức tuần riêng; khi 429, ghi `HANDOFF_*.md` và chuyển việc, Claude nhận phần tài liệu/điều phối.
+- Chép ngược về YomiHub (0.0.2): `vpn_tunnels.dart`, `vpn_service.dart`, `win_vpn.dart`, `liquid_glass.dart`, `perf_watchdog.dart`, `vpn_screen.dart`.
