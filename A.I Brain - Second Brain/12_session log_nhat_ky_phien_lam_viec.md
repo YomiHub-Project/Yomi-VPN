@@ -62,5 +62,5 @@ Mỗi phiên cập nhật dự án (Claude, Antigravity, hoặc chủ dự án) 
 | Dựng | `build_all.ps1` 6 APK + Windows x64 Setup/portable/appxbundle; CI ARM64 `48995833880` ĐẠT |
 | Điều phối | REQ_001–007 ↔ RES_*; Antigravity hết credit 23:40 (Gemini 5h 1 %, Claude/GPT tuần 0 %) → Claude nhận phần @docs |
 | Windows GUI | 14 ca ĐẠT (cài đè, WARP/Tor toàn máy qua Cốc Cốc, VPN Gate, đo tốc độ, DoH, kính, RTL, gỡ cài đặt trả proxy); lỗi nhỏ B6–B9 → 0.0.3 |
-| Phát hành | main `8cdf811`, Release v0.0.2 (13 tệp, digest khớp SHA256SUMS); Output dọn, bản cũ ở `_old_20261213` |
+| Phát hành | main `8cdf811`, Release v0.0.2 ĐÃ CÔNG BỐ 13/12 00:37, Latest (13 tệp, digest khớp SHA256SUMS); Output dọn, bản cũ ở `_old_20261213` |
 | Tồn đọng | ARM64 (REQ_008, sau ~02:26 khi Antigravity có quota); B6–B9 + chép ngược mã dùng chung về YomiHub (0.0.3) |

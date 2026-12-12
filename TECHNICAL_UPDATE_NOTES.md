@@ -52,9 +52,9 @@ Nhánh `dev-0.0.2` (từ `dev-0.0.1` `3e86cc7`), mã cuối `d7a63ba`. Claude đ
 
 ### Phát hành
 - Merge `dev-0.0.2` → `main` (`8cdf811`, giữ bản đồng bộ `source/` YomiHub 0.7.0 của `main`; README lấy bản 0.0.2). Mã `app/`, `lib/` trùng hoàn toàn `d7a63ba` (bản đã dựng).
-- Release `v0.0.2` tạo trên giao diện GitHub (phiên Claude cloud không được gọi API tạo Release — 403; đẩy tag qua git bị proxy ngắt → tag do Release tạo từ `main`). 13 tệp từ `Output\release_v0.0.2\`; digest GitHub khớp `SHA256SUMS.txt` (chỉ tệp 0.0.2). Ghi chú: `audit\audit-0.0.2\RELEASE_NOTES_v0.0.2.md`.
+- Release `v0.0.2` **đã công bố 13/12/2026 00:37** (Latest, tag `v0.0.2` = `8cdf811`, 13 tệp, digest khớp 13/13; `releases/latest/download/SHA256SUMS.txt` trả bản 0.0.2). Tạo trên giao diện GitHub (phiên Claude cloud không được gọi API tạo Release — 403; đẩy tag qua git bị proxy ngắt → tag do Release tạo từ `main`). 13 tệp từ `Output\release_v0.0.2\`; digest GitHub khớp `SHA256SUMS.txt` (chỉ tệp 0.0.2). Ghi chú: `audit\audit-0.0.2\RELEASE_NOTES_v0.0.2.md`.
 - `Output\`: chỉ còn tệp 0.0.2; 0.0.1 + `.old-*` chuyển sang `Output\_old_20261213\` (560 MB, khôi phục bằng cách chuyển ngược lại).
-- Windows ARM64: chờ đóng gói trên máy dự án (REQ_008, cần VC++ ARM64 CRT từ Visual Studio) rồi bổ sung `windows-arm64-Setup.exe` + `-portable.zip` vào Release.
+- CI ARM64 chạy lại trên `main` (run `49001621274` ĐẠT) và tag `v0.0.2`. Windows ARM64: chờ đóng gói trên máy dự án (REQ_008, cần VC++ ARM64 CRT từ Visual Studio) rồi bổ sung `windows-arm64-Setup.exe` + `-portable.zip` vào Release.
 
 ### Để 0.0.3+
 TUN Windows (wintun), Xray toàn thiết bị Android, MASQUE, AmneziaWG/wstunnel, DoT/DoQ; ký mã Windows (Smart App Control); chuyển Kotlin Gradle Plugin sang Built-in Kotlin (cảnh báo Flutter).
