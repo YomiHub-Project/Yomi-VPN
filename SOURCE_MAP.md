@@ -1,15 +1,15 @@
-# SOURCE_MAP - Yomi-VPN (0.7.0)
+# SOURCE_MAP - Yomi-VPN (0.7.4)
 
 - **Plugin ID:** `yomi-vpn`
 - **Package Dart:** `yomihub_plugin_vpn`
 - **Tên hiển thị (VI):** VPN & DNS
 - **Hiển thị trên Android TV (`tvPluginIds`):** Có
-- **Phiên bản đồng bộ:** `0.7.0` (`minAppVersion`: `0.7.0`)
-- **Thời gian sinh (local):** `2026-12-11 08:50:09 +07:00`
-- **Thời gian sinh (UTC):** `2026-12-11T01:50:09Z`
+- **Phiên bản đồng bộ:** `0.7.4` (`minAppVersion`: `0.7.4`)
+- **Thời gian sinh (local):** `2026-12-24 23:20:07 +07:00`
+- **Thời gian sinh (UTC):** `2026-12-24T16:20:07Z`
 - **Tổng số tệp nguồn:** `31`
-- **Tổng dung lượng:** `385760` bytes
-- **Ghi chú dữ liệu `manifest_patch_070.json`:** Không tìm thấy thư mục data hiện có; cần tính lại size & sha256 trên repo đích.
+- **Tổng dung lượng:** `389912` bytes
+- **Ghi chú dữ liệu `manifest_patch_074.json`:** Không tìm thấy thư mục data hiện có; cần tính lại size & sha256 trên repo đích.
 - **Bảo toàn repo đích:** Giữ nguyên `LICENSE` (GPL-3.0) và thư mục `A.I Brain - Second Brain/` khi chép `source/` và `SOURCE_MAP.md` vào repo đích.
 
 | # | Nguồn (`overlay/...`) | Đích (`source/...`) | Kích thước (bytes) | SHA-256 |
@@ -33,15 +33,15 @@
 | 17 | `overlay/lib/yomihub/cloudflare/clearance_cookie.dart` | `source/lib/yomihub/cloudflare/clearance_cookie.dart` | 618 | `0c3e43edea0f1359d93fb3a38889dff50fb9429de8ddc2c2f53bd7e16d449022` |
 | 18 | `overlay/lib/yomihub/cloudflare/cloak_solver.dart` | `source/lib/yomihub/cloudflare/cloak_solver.dart` | 6125 | `2963f10396f520a94c70c3242bd35c009b723086f87c6439283c63f0ec7b91f4` |
 | 19 | `overlay/lib/yomihub/cloudscraper/cloudscraper.dart` | `source/lib/yomihub/cloudscraper/cloudscraper.dart` | 8150 | `0133050a8d6ba8ccbe68288dcc68c2afc4198c792bd02c1427912e7eaf219280` |
-| 20 | `overlay/lib/yomihub/cloudscraper/cloudscraper_screen.dart` | `source/lib/yomihub/cloudscraper/cloudscraper_screen.dart` | 12696 | `670b2ff677bc2b14d548991524a8177015a880505fd2c2478ca4fa4fd89f8ed8` |
+| 20 | `overlay/lib/yomihub/cloudscraper/cloudscraper_screen.dart` | `source/lib/yomihub/cloudscraper/cloudscraper_screen.dart` | 13179 | `1072214a040bda300dec712e4a9e6eb78360906f4bcd18a2bf83ae3303550269` |
 | 21 | `overlay/lib/yomihub/net/extra_roots.dart` | `source/lib/yomihub/net/extra_roots.dart` | 7200 | `5b781b1724510cdefbfc88e3e07a12dc15d6dda24291c2ef1297c5a6f84a6b15` |
 | 22 | `overlay/lib/yomihub/net/gh_mirror.dart` | `source/lib/yomihub/net/gh_mirror.dart` | 5215 | `ea9acf000267c9c749f8be79758209cdd51e50c9ed6548d5a325505e63fed7bc` |
-| 23 | `overlay/lib/yomihub/vpn/auto_tor.dart` | `source/lib/yomihub/vpn/auto_tor.dart` | 5102 | `48b8b5fa8a33f201c86261a9542871ceb6640a1f5fd3daf825bc1955c9b38edb` |
+| 23 | `overlay/lib/yomihub/vpn/auto_tor.dart` | `source/lib/yomihub/vpn/auto_tor.dart` | 5725 | `a73367fc71d6c474a26d04a04cb5fc725f8c833d3eb4f99d95774d6d4f30232d` |
 | 24 | `overlay/lib/yomihub/vpn/dns_section.dart` | `source/lib/yomihub/vpn/dns_section.dart` | 7698 | `347224447a63af835fc968fe5b3ee47a22174a47e35c2395f6eb07cd4ff70962` |
 | 25 | `overlay/lib/yomihub/vpn/ext_vpn.dart` | `source/lib/yomihub/vpn/ext_vpn.dart` | 15108 | `e9518995f0ff48c00ab1fd6da9860a1908f6730860a9719c8781507794a52849` |
 | 26 | `overlay/lib/yomihub/vpn/tor_fallback.dart` | `source/lib/yomihub/vpn/tor_fallback.dart` | 6429 | `a397233c89c6bd8484c653023daf1497e87dcf9ef886ea1704332fcb6dc3efef` |
-| 27 | `overlay/lib/yomihub/vpn/vpn_screen.dart` | `source/lib/yomihub/vpn/vpn_screen.dart` | 64521 | `fc3c978c725523a61af5d0464c5fa5d480222ce3b01e646e359f5b7bb234ccbb` |
+| 27 | `overlay/lib/yomihub/vpn/vpn_screen.dart` | `source/lib/yomihub/vpn/vpn_screen.dart` | 66454 | `4138c03abecf23c9478a29a301d84b61174bb095e4d4fc7b8c08dfdb45202f94` |
 | 28 | `overlay/lib/yomihub/vpn/vpn_service.dart` | `source/lib/yomihub/vpn/vpn_service.dart` | 60461 | `6e7a7ae751789558cd6fb4e7232bff439395cab2d53cea9265c01b3926bc5c46` |
 | 29 | `overlay/lib/yomihub/vpn/vpn_state.dart` | `source/lib/yomihub/vpn/vpn_state.dart` | 10003 | `d43bef4fada403c54c7de70dc4dc8b2be157b7a115bd48833081018db64fff72` |
 | 30 | `overlay/lib/yomihub/vpn/vpn_tunnels.dart` | `source/lib/yomihub/vpn/vpn_tunnels.dart` | 37446 | `f825cb2dc619d8271fa8f186c0ea13bc10f2425607266ad64f35955d5cc0013f` |
-| 31 | `overlay/lib/yomihub/vpn/win/win_vpn.dart` | `source/lib/yomihub/vpn/win/win_vpn.dart` | 27331 | `3511d978d82c4b5d019b2e5a55269431945628fc855f48a69665422654fb2ca3` |
+| 31 | `overlay/lib/yomihub/vpn/win/win_vpn.dart` | `source/lib/yomihub/vpn/win/win_vpn.dart` | 28444 | `c9401445d64dac41e40853a773bc1a6639037b329b61ebb34f3c5ffb906a44d7` |
